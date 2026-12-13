@@ -334,7 +334,7 @@ body.fechado .add{filter:grayscale(1)}
    • Com FIREBASE_CONFIG  → MODO ONLINE (pedidos chegam no painel em qualquer aparelho)
    ===================================================================== */
 const LOJA_ID = "vickburger";          // identificador da loja no banco (ex.: "conexaosabor")
-const MODO_DEMO = true;    /* true = demonstração (fica só neste navegador) · false = online (Firebase, loja real) */
+const MODO_DEMO = false;    /* true = demonstração (fica só neste navegador) · false = online (Firebase, loja real) */
 const FIREBASE_CONFIG = MODO_DEMO ? null : {
   apiKey: "AIzaSyDEJS-Or6d5r_jW1msG9C1PUXRvMVGOKG8",
   authDomain: "meucardapiodigital-ce935.firebaseapp.com",
@@ -690,8 +690,8 @@ function upd(){ const n=CART.reduce((s,l)=>s+l.q,0); $("#cN").textContent=n; $("
   if(EDITP){ $("#sT").style.display=EDITP.x.taxa?"":"none"; $("#sTl").textContent="Taxa de entrega"; $("#sTv").textContent=brl(EDITP.x.taxa||0); $("#sFl").textContent=`Taxa do cartão (${String(pctC()).replace(".",",")}%)`; }
   if(!n&&!EDITP&&$("#cart").classList.contains("show")) hide(); }
 /* ---- locais de entrega e taxas ---- */
-const LOCAIS=[ /* EXEMPLOS: o dono troca no painel › Dados da loja › Bairros e taxas */
- {g:"Bairros atendidos",l:[["Grande Vitória",5],["São José",8],["Zumbi",8],["Armando Mendes",10]]}];
+const LOCAIS=[ /* vazio de propósito: a dona cadastra no painel › Dados da loja › Bairros e taxas */
+ {g:"Bairros atendidos",l:[]}];
 const LOC_MAP={};
 function refazLoc(){ Object.keys(LOC_MAP).forEach(k=>delete LOC_MAP[k]); LOCAIS.forEach(G=>(G.l||[]).forEach(x=>{ const [n,t]=Array.isArray(x)?x:[x,G.t]; LOC_MAP[n]={n,t:+t||0,c:!!G.c,g:G.g}; }));
   const d=document.getElementById("dlP"); if(d) d.textContent="🛵 Delivery: escolha seu bairro e veja a taxa"; }
