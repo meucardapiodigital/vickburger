@@ -737,7 +737,7 @@ body .mn .top,body.claro .mn .top{background:var(--mbg)!important}
    • Com FIREBASE_CONFIG  → MODO ONLINE (pedidos chegam no painel em qualquer aparelho)
    ===================================================================== */
 const LOJA_ID = "vickburger";          // identificador da loja no banco (ex.: "conexaosabor")
-const MODO_DEMO = false;    /* true = demonstração (fica só neste navegador, senha 1234) · false = online (Firebase, loja real) */
+const MODO_DEMO = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);    /* true = demonstração (fica só neste navegador, senha 1234) · false = online (Firebase, loja real) */
 const FIREBASE_CONFIG = MODO_DEMO ? null : {
   apiKey: "AIzaSyDEJS-Or6d5r_jW1msG9C1PUXRvMVGOKG8",
   authDomain: "meucardapiodigital-ce935.firebaseapp.com",
@@ -1590,7 +1590,7 @@ $("#iBaud").onchange=()=>{ IMP.baud=+$("#iBaud").value; if(SP){ SP.close().catch
 setInterval(()=>{ limpaChegadas(); OCUP_MEU=null; desenhaMesas(); if(VMODO==="lista") desenhaLista(); carregaOntem(); },30000);
 aplicaPagina(); desenhaImp(); desenhaChips(); desenhaStt(); desenhaMesas(); autoConecta();
 </script>
-<script src="gestao.js?v=1"></script>
+<script src="gestao.js?v=2"></script>
 <script>
 /* =================== Vick Burger: telas próprias deste painel =================== */
 const NOMEP=n=>String(n||"").trim();

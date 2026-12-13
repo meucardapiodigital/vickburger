@@ -190,7 +190,7 @@ body::before{background:radial-gradient(70% 40% at 8% 30%,rgba(245,39,143,.2),tr
 .meta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#1a0711;border:2px solid #fff;font-weight:700;font-size:13.5px}
 .links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:12px}
-.addr,.igT{display:inline-flex;align-items:center;gap:7px;min-height:34px;color:#2a0517;font-weight:700;font-size:14.5px;text-decoration:none}.addr svg{width:17px;fill:#2a0517}.igT svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.200}
+.addr,.igT{display:inline-flex;align-items:center;gap:7px;min-height:34px;color:#2a0517;font-weight:700;font-size:14.5px;text-decoration:none}.addr svg{width:17px;fill:#2a0517}.addr[hidden]{display:none}.hrT{text-align:left}.hrT svg{flex:none}.igT svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.200}
 .notice{padding:11px 14px;border-radius:14px;background:rgba(26,7,17,.86);border:1.5px solid var(--rosa2);font-size:14px;line-height:1.45;color:#fff;margin-top:12px}.notice b{color:var(--gold2)}
 /* faixa com a frase da logo */
 .faixa{position:relative;z-index:3;margin:-30px -20px 0;background:#fff;color:#1a0711;transform:rotate(-2.200deg);border:solid #1a0711;border-width:4px 0;overflow:hidden;white-space:nowrap;box-shadow:0 10px 22px rgba(0,0,0,.4)}
@@ -270,7 +270,7 @@ body.fechado .add{filter:grayscale(1)}
   <img class="mlogo" src="img/logo-vick.webp" alt="Vick Burger: sabor que conquista" width="886" height="900">
   <div class="meta"><span class="pill" id="stP"></span><span class="pill" id="dlP">🛵 Delivery: escolha seu bairro e veja a taxa</span></div>
   <div class="links"><a class="igT" id="igT" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.2" cy="6.8" r=".6"/></svg><span></span></a>
-  <a class="addr" id="addr" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg><span id="addrT"></span></a></div>
+  <a class="addr" id="addr" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg><span id="addrT"></span></a><span class="addr hrT" id="hrT" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6 3.6 2.1-1 1.7L11 13.700V6.500h2z"/></svg><span></span></span></div>
   <div id="aviso"></div></div>
 </header>
 <div class="faixa" aria-hidden="true"><div id="fxT"></div></div>
@@ -334,7 +334,7 @@ body.fechado .add{filter:grayscale(1)}
    • Com FIREBASE_CONFIG  → MODO ONLINE (pedidos chegam no painel em qualquer aparelho)
    ===================================================================== */
 const LOJA_ID = "vickburger";          // identificador da loja no banco (ex.: "conexaosabor")
-const MODO_DEMO = false;    /* true = demonstração (fica só neste navegador) · false = online (Firebase, loja real) */
+const MODO_DEMO = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);    /* true = demonstração (fica só neste navegador) · false = online (Firebase, loja real) */
 const FIREBASE_CONFIG = MODO_DEMO ? null : {
   apiKey: "AIzaSyDEJS-Or6d5r_jW1msG9C1PUXRvMVGOKG8",
   authDomain: "meucardapiodigital-ce935.firebaseapp.com",
@@ -427,7 +427,7 @@ const DB = (() => {
   else { DB.ouvirLoja=cb=>{ cb({}); return ()=>{}; }; DB.salvarAberto=async()=>{ throw new Error("offline"); }; } })();
 
 </script>
-<script src="vick.js?v=1"></script><script src="temas.js?v=1" data-loja="vic"></script><script src="gestao.js?v=1"></script>
+<script src="vick.js?v=1"></script><script src="temas.js?v=1" data-loja="vic"></script><script src="gestao.js?v=2"></script>
 <script>
 const SHEET_ID="";
 /* ======================= CONFIGURAÇÃO ======================= */
@@ -500,6 +500,7 @@ function montaSecs(){ if(!SECOES.some(s=>s.k==="mai")) SECOES.push({k:"mai",n:"B
 let SIMPLES={}, sid=0;
 function renderAll(){ calcFDS(); montaSecs();
   $("#addrT").textContent=CONFIG.endereco; $("#addr").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Vick Burger, "+(/manaus/i.test(CONFIG.endereco)?CONFIG.endereco:CONFIG.endereco+", Manaus - AM"));
+  { const h=$("#hrT"), t=String(CONFIG.horario||"").trim(); h.hidden=!t; h.lastElementChild.textContent=t; }   /* horario: a dona escreve no painel, em Dados da loja */
   $("#zap").href="https://wa.me/"+CONFIG.whatsapp; $("#zapT").textContent=CONFIG.whatsapp?fmtTel(CONFIG.whatsapp):""; $("#zap").style.display=CONFIG.whatsapp?"":"none";
   { const ig=String(CONFIG.instagram||"").trim().replace(/^.*instagram\.com\//i,"").replace(/^@/,"").replace(/[/?].*$/,""), a=$("#igT"); a.hidden=!ig; if(ig){ a.href="https://www.instagram.com/"+encodeURIComponent(ig)+"/"; a.lastElementChild.textContent="@"+ig; } }
   PRATOS.forEach((p,i)=>{ if(p.offPlan===undefined) p.offPlan=!!p.off; p.off=p.offPlan||!!OFF["Pratos|"+p.n]; p.id="p"+i; p.tipo="esp"; p.fdsLock=false; p.lock=!!p.off; p.tams=p.tam||[["Unidade",p.p]]; p.min=Math.min(...p.tams.map(t=>t[1])); });
@@ -941,7 +942,7 @@ function aplicaMenu(m){ if(!m||typeof m!=="object") return; const A=Array.isArra
   if(m.valorAdicional>=0) VALOR_ADICIONAL=+m.valorAdicional; if(A(m.porcoes)) PORCOES=m.porcoes.filter(x=>A(x)&&x[0]);
   if(A(m.valoresPorcao)&&m.valoresPorcao.length) VALORES_PORCAO=m.valoresPorcao.map(Number).filter(v=>v>0); }
   if((+m.ver||0)>=MENU_VER&&A(m.locais)&&m.locais.length){ LOCAIS.splice(0,LOCAIS.length,...m.locais); refazLoc(); LOC=(LOC&&LOC.o)?LOC:(LOC&&LOC_MAP[LOC.n])||achaLoc(PF.loc); }
-  const c=m.config||{}; if(c.whatsapp) CONFIG.whatsapp=String(c.whatsapp).replace(/\D/g,""); if(c.endereco) CONFIG.endereco=c.endereco; if(c.instagram!==undefined) CONFIG.instagram=c.instagram; if(c.feriado_hoje) CONFIG.feriado_hoje=c.feriado_hoje;
+  const c=m.config||{}; if(c.whatsapp) CONFIG.whatsapp=String(c.whatsapp).replace(/\D/g,""); if(c.endereco) CONFIG.endereco=c.endereco; if(c.instagram!==undefined) CONFIG.instagram=c.instagram; if(c.horario!==undefined) CONFIG.horario=c.horario; if(c.feriado_hoje) CONFIG.feriado_hoje=c.feriado_hoje;
   if(c.taxaDebito>=0) TAXA_CARTAO["Débito"]=+c.taxaDebito; if(c.taxaCredito>=0) TAXA_CARTAO["Crédito"]=+c.taxaCredito; AVISO=c.aviso||""; window.TEMAS&&TEMAS.aplica(c.tema);   /* tema ligado no painel */
   CONFIG.pix=c.pix&&c.pix.chave?{chave:String(c.pix.chave).trim(),nome:c.pix.nome||"",banco:c.pix.banco||""}:null; PAG_DIAS=c.pagDias&&typeof c.pagDias==="object"?c.pagDias:null;
   renderAll(); setStatus(true,AVISO); if($("#cart").classList.contains("show")) drawC(); else upd(); }

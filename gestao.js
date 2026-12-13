@@ -453,6 +453,7 @@ function abreLoja() {
   $("#glCorpo").innerHTML = temasHtml(c.tema || "") + `<div class="lj">
     <div class="gcard"><h4>Contato e endereço</h4>
       <label for="glEnd">Endereço da loja</label><input id="glEnd" value="${esc(c.endereco || "")}" placeholder="Rua, número, bairro">
+      <label for="glHr">Horário de funcionamento</label><input id="glHr" value="${esc(c.horario || "")}" maxlength="90" placeholder="Ex.: Terça a domingo, das 18h às 23h30">
       <label for="glZap">WhatsApp que recebe os pedidos</label><input id="glZap" inputmode="tel" value="${esc(String(c.whatsapp || "").replace(/^55/, ""))}" placeholder="92 9 0000-0000">
       <label for="glIg">Instagram (opcional)</label><input id="glIg" value="${esc(c.instagram || "")}" maxlength="60" placeholder="@vickburger">
       <label for="glAv">Aviso no topo do cardápio (opcional)</label><input id="glAv" value="${esc(c.aviso || "")}" maxlength="160" placeholder="Ex.: Hoje tem promoção de pizza"></div>
@@ -471,7 +472,7 @@ async function salvaLoja() {
   if (!/^55\d{10,11}$/.test(z)) return err("Confira o WhatsApp: DDD e número (ex.: 92 9 0000-0000).");
   const td = num($("#glTd").value), tc = num($("#glTc").value);
   if (!(td >= 0) || !(tc >= 0) || td > 20 || tc > 20) return err("Confira as taxas da maquininha (entre 0 e 20%).");
-  const m = clone(M); m.config = { ...(m.config || {}), whatsapp: z, endereco: $("#glEnd").value.trim() || (m.config || {}).endereco || "", instagram: $("#glIg").value.trim(), aviso: $("#glAv").value.trim(), taxaDebito: td, taxaCredito: tc };
+  const m = clone(M); m.config = { ...(m.config || {}), whatsapp: z, endereco: $("#glEnd").value.trim() || (m.config || {}).endereco || "", horario: $("#glHr").value.trim(), instagram: $("#glIg").value.trim(), aviso: $("#glAv").value.trim(), taxaDebito: td, taxaCredito: tc };
   const chave = $("#glPix").value.trim(); m.config.pix = chave ? { chave, nome: $("#glPixN").value.trim(), banco: $("#glPixB").value.trim() } : null;
   const pd = {}; PAGS_P.forEach(([k]) => { pd[k] = [...document.querySelectorAll(`[data-pd="${k}"]`)].filter(x => x.checked).map(x => +x.dataset.di); });
   if (PAGS_P.every(([k]) => !pd[k].length)) return err("Deixe pelo menos uma forma de pagamento marcada.");
