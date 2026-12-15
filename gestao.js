@@ -152,6 +152,15 @@ css.textContent = `
 #gfFrame{display:block;width:100%;height:calc(100vh - 120px);min-height:620px;border:0;border-radius:16px;background:#0d0705}
 #gToast{position:fixed;left:50%;bottom:22px;z-index:95;transform:translate(-50%,160%);padding:12px 18px;border-radius:14px;background:#16a34a;color:#fff;font-weight:800;font-size:14px;transition:transform .3s;box-shadow:0 10px 24px rgba(0,0,0,.3);max-width:92vw}
 #gToast.on{transform:translate(-50%,0)}
+#gaMapa{height:min(62vh,520px);border-radius:14px;margin:10px 0;border:1px solid var(--ln2,var(--ln));position:relative;z-index:0;background:#e8e2d6}
+#gaMapa.pinta{cursor:crosshair}.gaFer{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gaFer .gx.on{background:#e30000;color:#fff;border-color:#e30000}
+.gaF{display:grid;grid-template-columns:30px 1fr 110px 100px 70px 34px;gap:8px;align-items:center;margin-bottom:8px;padding:6px;border-radius:12px;border:2px solid transparent}
+.gaF>input{min-width:0;width:100%!important;margin:0!important;box-sizing:border-box}.gaF .sw{position:relative;z-index:1;width:26px!important;min-width:0!important;height:26px;padding:0!important;flex:none}.gaF.on{border-color:var(--fc)}.gaF .sw{width:26px;height:26px;border-radius:8px;background:var(--fc);border:0;cursor:pointer}.gaF small{color:var(--mu);font-size:12px;text-align:center}
+.gaH{display:grid;grid-template-columns:30px 1fr 110px 100px 70px 34px;gap:8px;font-size:12px;color:var(--mu);padding:0 6px}
+.gaG{margin:8px 0 12px}.gaGrB{display:grid;gap:6px;margin:2px 0 4px}.gaGrB label{font-size:13.5px;font-weight:700}.gaGrB label small{font-weight:400;color:var(--mu)}.gaGrB input{max-width:200px}
+.gaOn{display:flex;gap:10px;align-items:center;font-weight:700;margin:4px 0 8px}.gaOn input{width:20px;height:20px}
+.gaLj{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#2b0803;border:2px solid #ffd90f;display:grid;place-items:center;font-size:16px}
+@media(max-width:700px){.gaF,.gaH{grid-template-columns:30px 1fr 84px 70px 34px}.gaF small,.gaH .q{display:none}}
 @media(max-width:700px){.ggrid{grid-template-columns:1fr}.gbar{grid-template-columns:100px 1fr 86px}.gfoto .pv{width:90px;height:90px}
  .grw.t3,.grw.b3{grid-template-columns:1fr 90px 34px}.grw.t3 .x3,.grw.b3 .x3{grid-column:1/3}.grw.a3{grid-template-columns:1fr 34px}.grw.a3>*:nth-child(2),.grw.a3>*:nth-child(3){grid-column:1/2}
  .gir{flex-wrap:wrap}.gir .gbt{flex:1 1 100%}#gfFrame{height:calc(100vh - 90px)}}
@@ -161,7 +170,7 @@ document.head.appendChild(css);
 /* ---------- telas (os botões do menu ficam no painel.html) ---------- */
 $(".mn").insertAdjacentHTML("beforeend", `
 <section id="gLoja" class="gv">
-  <button class="btb" id="gbBair"><span><b>Bairros, condomínios e taxas</b><small>Escolha onde a loja entrega e o valor da taxa de cada lugar</small></span><em aria-hidden="true">➜</em></button>
+  <button class="btb" id="gbBair"><span><b>Área de entrega e taxas</b><small>Mapa com as faixas de entrega, igual ao iFood: a taxa sai do endereço do cliente</small></span><em aria-hidden="true">➜</em></button>
   <div id="glCorpo" class="gfm"><div class="vazio">Carregando…</div></div>
 </section>
 <section id="gCard" class="vw gv">
@@ -171,7 +180,17 @@ $(".mn").insertAdjacentHTML("beforeend", `
 </section>
 <section id="gBair" class="vw gv">
   <div class="ih"><button class="tb" id="gbVolta">← Dados da loja</button></div>
-  <div class="inf">Escreva o nome e a taxa de entrega. O cliente escolhe <b>Casa</b> e vê os bairros, ou <b>Condomínio</b> e vê os condomínios. A taxa já entra no total. Taxa <b>0</b> é entrega grátis.</div>
+  <div class="gpz" id="gaBox"><div class="gbT"><b>Área de entrega no mapa</b><small>O cliente marca a casa no mapa (pelo GPS ou pela rua e número) e a taxa da faixa onde ele está aparece sozinha. Cada quadradinho tem uns 110 metros.</small></div>
+    <label class="gaOn"><input type="checkbox" id="gaOn"> Calcular a taxa pelo mapa</label>
+    <div id="gaCorpo"><div class="gaFer"><button type="button" class="gx" data-gatool="mao">✋ Mover o mapa</button><button type="button" class="gx" data-gatool="pinta">✏️ Pintar com a faixa escolhida</button><button type="button" class="gx" data-gatool="apaga">🧽 Tirar da área</button><button type="button" class="gx" data-gatool="loja">🍔 Mudar o lugar da loja</button></div>
+      <div id="gaMapa"></div><div class="gdica" id="gaDica"></div>
+      <div class="gpz gaG"><label class="gaOn"><input type="checkbox" id="gaGr"> 🎁 Entrega grátis</label>
+        <div id="gaGrB" class="gaGrB"><label for="gaGrMin">Só em pedidos a partir de R$ <small>(deixe em branco para todos os pedidos)</small></label><input id="gaGrMin" inputmode="decimal" placeholder="Ex.: 50,00"></div>
+        <div class="gaFer" style="margin-top:8px"><span class="gdica" style="margin:0">Mudar todas as taxas de uma vez:</span><button type="button" class="gx" data-gamais="-1">− R$ 1</button><button type="button" class="gx" data-gamais="1">+ R$ 1</button></div></div>
+      <div class="gaH"><span></span><span>Faixa</span><span>Taxa (R$)</span><span>Tempo (min)</span><span class="q">Quadros</span><span></span></div><div id="gaFx"></div>
+      <button type="button" class="gx" id="gaAdd">Adicionar faixa</button></div>
+    <div class="gerr" id="gaErr"></div><div class="gfb"><button class="big" id="gaSalva">Salvar área e taxas</button></div></div>
+  <div class="inf" id="gbInf">Escreva o nome e a taxa de entrega. O cliente escolhe <b>Casa</b> e vê os bairros, ou <b>Condomínio</b> e vê os condomínios. A taxa já entra no total. Taxa <b>0</b> é entrega grátis.</div>
   <div id="gbLista"><div class="vazio">Carregando…</div></div>
   <div class="gerr" id="gbErr"></div>
   <div class="gfb"><button class="big" id="gbSalva">Salvar endereços e taxas</button></div>
@@ -179,7 +198,7 @@ $(".mn").insertAdjacentHTML("beforeend", `
 <div id="gMdl" class="mdl"><div class="bx"><div class="mh"><h3 id="gMt"></h3><button class="xx" data-gx aria-label="Fechar">✕</button></div><div id="gMb" class="gfm"></div></div></div>
 <div id="gToast" role="status"></div>`);
 
-const VIEWS = { gcard: ["gCard", "gbCard", "Editar cardápio"], gloja: ["gLoja", "gbLoja", "Dados da loja"], gbair: ["gBair", "gbLoja", "Bairros, condomínios e taxas"] };
+const VIEWS = { gcard: ["gCard", "gbCard", "Editar cardápio"], gloja: ["gLoja", "gbLoja", "Dados da loja"], gbair: ["gBair", "gbLoja", "Área de entrega e taxas"] };
 const M0 = mostra;
 mostra = function (v) {
   const g = VIEWS[v]; M0(g ? "__g" : v);
@@ -197,9 +216,9 @@ $("#gMdl").addEventListener("click", e => { if (e.target.id === "gMdl" || e.targ
    ===================================================================== */
 let M = null, SALVO = false, BASE = null, IMGS = {}, FT = {}, PRONTO = false, baseP = null;
 /* partes do cardápio: o dono cria, renomeia e muda a ordem (botão "Partes do cardápio"); ficam salvas junto com o cardápio */
-const SEC_PADRAO = [["esp", "Combos"], ["dia", "Lanches"], ["kik", "Kikão"], ["fds", "Pizzas"], ["por", "Batatas e porções"], ["mai", "Bebidas e mais"]];
+const SEC_PADRAO = [["esp", "Combos"], ["art", "Artesanais"], ["cart", "Combos artesanais"], ["dia", "Lanches"], ["kik", "Hot dogs"], ["fds", "Pizzas tradicionais"], ["pes", "Pizzas especiais"], ["cpz", "Combos de pizza"], ["por", "Batatas"], ["mai", "Bebidas"]];
 const SECS = () => M && Array.isArray(M.secoes) && M.secoes.length ? M.secoes.map(x => [x.k, x.n]) : SEC_PADRAO;
-const MENU_VER = 1;   /* igual ao MENU_VER do index.html: cardápio salvo numa versão mais antiga é trocado pelo novo (bairros e dados da loja ficam) */
+const MENU_VER = 2;   /* igual ao MENU_VER do index.html: cardápio salvo numa versão mais antiga é trocado pelo novo (bairros e dados da loja ficam) */
 const secNome = s => (SECS().find(x => x[0] === s) || [, s])[1];
 const naoPronto = () => { if (PRONTO) return false; alert("Aguarde um instante: o cardápio ainda está carregando. Se demorar, confira a internet e recarregue a página."); return true; };
 
@@ -218,7 +237,7 @@ function carregaBase() {
   baseP.catch(() => { baseP = null; });
   return baseP;
 }
-function usaMenu(m, salvo) { M = m; SALVO = salvo; PRONTO = true; montaCatalogo(); if (VIEW === "gcard") desenhaCard(); if (VIEW === "gbair") abreBair(true); if (VIEW === "gloja" && !(document.activeElement && document.activeElement.closest("#glCorpo"))) abreLoja(); }
+function usaMenu(m, salvo) { M = m; SALVO = salvo; PRONTO = true; montaCatalogo(); if (VIEW === "gcard") desenhaCard(); if (VIEW === "gbair") { abreBair(true); abreArea(true); } if (VIEW === "gloja" && !(document.activeElement && document.activeElement.closest("#glCorpo"))) abreLoja(); }
 API.ouvirCardapio(m => {
   if (m && Array.isArray(m.pratos) && m.pratos.length && (+m.ver || 0) >= MENU_VER) { usaMenu(m, true); return; }
   if (m && Array.isArray(m.pratos) && m.pratos.length) {   /* versão antiga: cardápio novo + bairros e dados da loja que o dono já salvou */
@@ -321,7 +340,7 @@ const escTxt = l => (l || []).map(E => `${E[0]}${E[2] > 1 ? ` (até ${E[2]})` : 
 const escLe = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean).map(x => { const i = x.indexOf(":"); if (i < 1) return null; let n = x.slice(0, i).trim(), mx = 1; const m = n.match(/\(\s*até\s*(\d)\s*\)\s*$/i); if (m) { mx = +m[1]; n = n.slice(0, m.index).trim(); } const l = lista(x.slice(i + 1)); return n && l.length ? [n, l, mx] : null; });
 const adTxt = l => (l || []).map(x => `${x[0]}: ${R2(x[1])}`).join("\n");
 const adLe = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean).map(x => { const i = x.lastIndexOf(":"), v = num(x.slice(i + 1)); return i > 0 && v >= 0 ? [x.slice(0, i).trim(), v] : null; });
-const PADRAO = { esp: "burger", dia: "burger", kik: "kikao", fds: "pizza", por: "batata", mai: "refri" };
+const PADRAO = { esp: "burger", art: "artesanal", cart: "artesanal", dia: "burger", kik: "kikao", fds: "pizza", pes: "pizza", cpz: "pizza", por: "batata", mai: "refri" };
 const proxCombo = () => { const n = (M.pratos || []).map(p => +(/^combo\s*0*(\d+)/i.exec(p.n) || [])[1] || 0); return "Combo " + (Math.max(0, ...n) + 1); };
 function formPrato(i, sec) {
   if (naoPronto()) return;
@@ -520,8 +539,79 @@ async function salvaBF() {
   b.disabled = false;
 }
 
+/* =====================================================================
+   ÁREA DE ENTREGA NO MAPA (area.js): faixas pintadas em quadradinhos, igual ao iFood
+   ===================================================================== */
+const GA_COR = ["#7c3aed", "#2563eb", "#059669", "#d97706", "#dc2626", "#db2777", "#0891b2", "#65a30d"];
+let GA = null, GA_ON = true, GA_SEL = 0, GA_TOOL = "mao", GA_MAP = null, GA_LAY = null, GA_RECT = new Map(), GA_LJ = null, GA_MUDOU = false;
+const gaCel = () => { const m = new Map(); GA.faixas.forEach((f, n) => String(f.c || "").split(";").forEach(k => { if (k) m.set(k, n); })); return m; };
+let GA_C = new Map();
+function abreArea(re) {
+  if (!window.AREA) { $("#gaBox").innerHTML = `<div class="vazio">O arquivo area.js não carregou. Recarregue a página.</div>`; return; }
+  if (re && GA && (GA_MUDOU || (document.activeElement && document.activeElement.closest && document.activeElement.closest("#gaBox")))) return; /* não apaga o que o dono está pintando ou digitando */
+  const salvo = M && M.area, base = BASE && BASE.area;
+  GA_ON = salvo !== false && !!(AREA.valida(salvo) || AREA.valida(base) || AREA.valida(AREA.PADRAO));
+  GA = clone(AREA.valida(salvo) ? salvo : AREA.valida(base) ? base : AREA.PADRAO); GA_C = gaCel(); GA_MUDOU = false; if (GA_SEL >= GA.faixas.length) GA_SEL = 0;
+  $("#gaOn").checked = GA_ON; const g = GA.gratis || {}; $("#gaGr").checked = !!g.on; $("#gaGrMin").value = +g.min ? R2(g.min) : ""; desenhaGA();
+}
+function leGA() { $$("#gaFx .gaF").forEach((r, n) => { const f = GA.faixas[n]; if (!f) return; f.km = r.querySelector(".t1").value.trim(); const t = r.querySelector(".t2").value.trim(); f.taxa = t === "" ? null : num(t); f.min = parseInt(r.querySelector(".t3").value, 10) || 0; }); }
+function desenhaGA() {
+  $("#gaGrB").style.display = $("#gaGr").checked ? "" : "none";
+  $("#gaCorpo").style.display = GA_ON ? "" : "none"; $("#gbInf").innerHTML = GA_ON ? "<b>Com a área do mapa ligada, a lista de bairros abaixo não aparece para o cliente.</b> Ela só vale se você desligar o mapa." : "Escreva o nome e a taxa de entrega. O cliente escolhe <b>Casa</b> e vê os bairros, ou <b>Condomínio</b> e vê os condomínios. A taxa já entra no total. Taxa <b>0</b> é entrega grátis.";
+  const qt = GA.faixas.map(() => 0); GA_C.forEach(n => qt[n]++);
+  $("#gaFx").innerHTML = GA.faixas.map((f, n) => `<div class="gaF${n === GA_SEL ? " on" : ""}" style="--fc:${GA_COR[n % GA_COR.length]}"><button type="button" class="sw" data-gasel="${n}" aria-label="Pintar com esta faixa"></button><input class="t1" value="${esc(f.km)}" placeholder="Ex.: 1,5 km"><input class="t2" inputmode="decimal" value="${f.taxa == null ? "" : R2(f.taxa)}" placeholder="a combinar"><input class="t3" inputmode="numeric" value="${f.min || ""}" placeholder="min"><small>${qt[n]}</small><button type="button" class="gx rm" data-gadel="${n}" aria-label="Tirar faixa">✕</button></div>`).join("");
+  $$("[data-gatool]").forEach(b => b.classList.toggle("on", b.dataset.gatool === GA_TOOL));
+  const f = GA.faixas[GA_SEL]; $("#gaDica").innerHTML = GA_TOOL === "pinta" ? `Toque ou arraste nos quadradinhos para colocar na faixa <b>${esc(f ? f.km || "sem nome" : "")}</b>. Toque na cor ao lado de uma faixa para trocar.` : GA_TOOL === "apaga" ? "Toque ou arraste nos quadradinhos para tirar da área de entrega." : GA_TOOL === "loja" ? "Toque no mapa no lugar exato da loja." : "Arraste para mover o mapa. Taxa <b>0</b> = entrega grátis naquela faixa. Taxa em branco = <b>a combinar</b> pelo WhatsApp.";
+  if (GA_ON) mapaGA();
+}
+function corCel(k) { const n = GA_C.get(k); return n == null ? null : GA_COR[n % GA_COR.length]; }
+function pintaRect(k) {
+  const c = corCel(k), r = GA_RECT.get(k);
+  if (!c) { if (r) { r.remove(); GA_RECT.delete(k); } return; }
+  if (r) { r.setStyle({ fillColor: c }); return; }
+  const [i, j] = k.split(",").map(Number); const n = L.rectangle(AREA.limites(GA, i, j), { renderer: GA_MAP._gaR, weight: .5, color: "#fff", opacity: .6, fillColor: c, fillOpacity: .42, interactive: false }).addTo(GA_LAY); GA_RECT.set(k, n);
+}
+function mapaGA() {
+  AREA.leaflet().then(() => {
+    if (!GA_MAP) {
+      GA_MAP = L.map("gaMapa", { preferCanvas: true }).setView(GA.loja, 14); GA_MAP.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>'); GA_MAP._gaR = L.canvas({ padding: .5 }); AREA.camada(L).addTo(GA_MAP);
+      let desce = false; const mexe = e => { if (!desce || (GA_TOOL !== "pinta" && GA_TOOL !== "apaga")) return; const [i, j] = AREA.cel(GA, e.latlng.lat, e.latlng.lng), k = AREA.celK(i, j);
+        const antes = GA_C.get(k); if (GA_TOOL === "pinta") GA_C.set(k, GA_SEL); else GA_C.delete(k); if (antes !== GA_C.get(k)) { GA_MUDOU = true; pintaRect(k); contaGA(); } };
+      GA_MAP.on("mousedown", e => { desce = true; mexe(e); }); GA_MAP.on("mousemove", mexe); document.addEventListener("mouseup", () => { desce = false; });
+      GA_MAP.on("click", e => { if (GA_TOOL === "loja") { GA.loja = { lat: +e.latlng.lat.toFixed(6), lng: +e.latlng.lng.toFixed(6) }; GA_LJ.setLatLng(GA.loja); GA_MUDOU = true; aviso("Lugar da loja mudado. Toque em Salvar."); } else if (GA_TOOL === "pinta" || GA_TOOL === "apaga") { desce = true; mexe(e); desce = false; } });
+      /* toque no celular: arrastar pinta */
+      const el = $("#gaMapa"); const toque = ev => { if (GA_TOOL !== "pinta" && GA_TOOL !== "apaga") return; const t = ev.touches[0]; if (!t) return; ev.preventDefault(); const r = el.getBoundingClientRect(); desce = true; mexe({ latlng: GA_MAP.containerPointToLatLng([t.clientX - r.left, t.clientY - r.top]) }); desce = false; };
+      el.addEventListener("touchstart", toque, { passive: false }); el.addEventListener("touchmove", toque, { passive: false });
+    }
+    if (GA_LAY) GA_LAY.remove(); GA_LAY = L.layerGroup().addTo(GA_MAP); GA_RECT = new Map(); GA_C.forEach((n, k) => pintaRect(k));
+    if (GA_LJ) GA_LJ.remove(); GA_LJ = L.marker(GA.loja, { interactive: false, zIndexOffset: 900, icon: L.divIcon({ className: "", html: '<div class="gaLj">🍔</div>', iconSize: [0, 0] }) }).addTo(GA_MAP);
+    const pin = GA_TOOL === "pinta" || GA_TOOL === "apaga"; pin ? GA_MAP.dragging.disable() : GA_MAP.dragging.enable(); $("#gaMapa").classList.toggle("pinta", GA_TOOL !== "mao");
+    setTimeout(() => GA_MAP.invalidateSize(), 60);
+  }).catch(() => { $("#gaDica").textContent = "Não consegui abrir o mapa. Confira a internet e abra esta tela de novo."; });
+}
+function contaGA() { const qt = GA.faixas.map(() => 0); GA_C.forEach(n => qt[n]++); $$("#gaFx .gaF small").forEach((e, n) => e.textContent = qt[n]); }
+async function salvaGA() {
+  const err = t => { $("#gaErr").textContent = t; }; err(""); leGA(); const m = clone(M);
+  if (!GA_ON) m.area = false;
+  else {
+    if (!GA.faixas.length) return err("Deixe pelo menos uma faixa.");
+    for (const f of GA.faixas) { if (!f.km) return err("Dê um nome para cada faixa (ex.: 1,5 km)."); if (f.taxa != null && !(f.taxa >= 0)) return err(`Confira a taxa da faixa ${f.km}.`); }
+    const cs = GA.faixas.map(() => []); GA_C.forEach((n, k) => cs[n].push(k));
+    if (!cs.some(l => l.length)) return err("Pinte pelo menos um quadradinho no mapa.");
+    const gm = $("#gaGrMin").value.trim(), gv = gm === "" ? 0 : num(gm); if ($("#gaGr").checked && !(gv >= 0)) return err("Confira o valor mínimo para a entrega grátis.");
+    m.area = { loja: GA.loja, ori: GA.ori, passo: GA.passo, gratis: { on: $("#gaGr").checked, min: gv || 0 }, faixas: GA.faixas.map((f, n) => ({ km: f.km, taxa: f.taxa == null ? null : f.taxa, min: f.min || 0, c: cs[n].join(";") })) };
+  }
+  const b = $("#gaSalva"); b.disabled = true;
+  if (await salvaMenu(m, GA_ON ? "Área de entrega salva: o cardápio já calcula a taxa pelo mapa" : "Mapa desligado: o cardápio volta para a lista de bairros")) { GA_MUDOU = false; abreArea(); }
+  b.disabled = false;
+}
+
+$("#gaOn").onchange = e => { GA_ON = e.target.checked; GA_MUDOU = true; desenhaGA(); };
+$("#gaGr").onchange = () => { GA_MUDOU = true; $("#gaGrB").style.display = $("#gaGr").checked ? "" : "none"; };
+$("#gaGrMin").oninput = () => { GA_MUDOU = true; };
+
 /* ---------- abrir cada tela ---------- */
-const ABRE = { gcard: abreCard, gloja: abreLoja, gbair: () => { carregaBase().catch(() => {}); abreBair(); } };
+const ABRE = { gcard: abreCard, gloja: abreLoja, gbair: () => { carregaBase().then(() => { if (VIEW === "gbair" && !GA_MUDOU) abreArea(); }).catch(() => {}); abreBair(); abreArea(); } };
 carregaBase().catch(() => {}); /* deixa o cardápio pronto antes do primeiro toque */
 
 /* ---------- cliques ---------- */
@@ -543,7 +633,14 @@ document.addEventListener("click", e => {
   if (d.bgdel != null && BF) { leBF(); if (!confirm("Tirar este grupo de locais de entrega?")) return; BF.splice(+d.bgdel, 1); desenhaBF(); return; }
   if (d.bidel && BF) { leBF(); const [g, i] = d.bidel.split("|").map(Number); BF[g].l.splice(i, 1); desenhaBF(); return; }
   if (d.biadd != null && BF) { leBF(); BF[+d.biadd].l.push(["", ""]); desenhaBF(); const r = $$("#gbLista .gpz")[+d.biadd]; const l = r && r.querySelectorAll(".t1"); l && l.length && l[l.length - 1].focus(); return; }
+  if (d.gamais && GA) { leGA(); const v = +d.gamais; GA.faixas.forEach(f => { if (f.taxa != null) f.taxa = Math.max(0, Math.round((f.taxa + v) * 100) / 100); }); GA_MUDOU = true; desenhaGA(); aviso(`Todas as taxas ${v > 0 ? "subiram" : "baixaram"} R$ 1. Toque em Salvar para valer.`); return; }
+  if (d.gatool) { if (GA) { leGA(); GA_TOOL = d.gatool; desenhaGA(); } return; }
+  if (d.gasel != null && GA) { leGA(); GA_SEL = +d.gasel; if (GA_TOOL !== "pinta") GA_TOOL = "pinta"; desenhaGA(); return; }
+  if (d.gadel != null && GA) { leGA(); const n = +d.gadel, qt = [...GA_C.values()].filter(x => x === n).length; if (qt && !confirm(`Tirar a faixa ${GA.faixas[n].km}? Os ${qt} quadradinhos dela saem da área de entrega.`)) return;
+    GA.faixas.splice(n, 1); const nv = new Map(); GA_C.forEach((x, k) => { if (x !== n) nv.set(k, x > n ? x - 1 : x); }); GA_C = nv; if (GA_SEL >= GA.faixas.length) GA_SEL = Math.max(0, GA.faixas.length - 1); GA_MUDOU = true; desenhaGA(); return; }
   switch (b.id) {
+    case "gaAdd": if (GA) { leGA(); GA.faixas.push({ km: "", taxa: null, min: 60, c: "" }); GA_SEL = GA.faixas.length - 1; GA_TOOL = "pinta"; GA_MUDOU = true; desenhaGA(); } return;
+    case "gaSalva": salvaGA(); return;
     case "gcNovo": formPrato(-1, "dia"); return;
     case "gcCombo": formPrato(-1, "esp"); return;
     case "gcPartes": abrePartes(); return;

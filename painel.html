@@ -1590,7 +1590,7 @@ $("#iBaud").onchange=()=>{ IMP.baud=+$("#iBaud").value; if(SP){ SP.close().catch
 setInterval(()=>{ limpaChegadas(); OCUP_MEU=null; desenhaMesas(); if(VMODO==="lista") desenhaLista(); carregaOntem(); },30000);
 aplicaPagina(); desenhaImp(); desenhaChips(); desenhaStt(); desenhaMesas(); autoConecta();
 </script>
-<script src="gestao.js?v=2"></script>
+<script src="area.js?v=1"></script><script src="gestao.js?v=4"></script>
 <script>
 /* =================== Vick Burger: telas próprias deste painel =================== */
 const NOMEP=n=>String(n||"").trim();

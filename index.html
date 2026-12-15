@@ -139,6 +139,11 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradi
 .lnk{color:var(--gold2);text-decoration:underline;font-weight:700;font-size:14px;margin-top:8px}
 .chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--muted)}.chk input{width:18px;height:18px;accent-color:var(--gold)}
 .geo{width:100%;margin-top:12px;padding:14px;border-radius:14px;border:1.5px dashed var(--gold);color:var(--gold2);font-weight:800}
+.mapa{height:270px;border-radius:14px;margin-top:10px;border:1.5px solid var(--gold);overflow:hidden;background:#e8e2d6;position:relative;z-index:0}
+.mapa .leaflet-control-attribution{font-size:10px}
+.pinC{width:34px;height:46px;margin:-46px 0 0 -17px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}.pinL{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#2b0803;border:2px solid var(--gold2,#ffd90f);display:grid;place-items:center;font-size:16px}
+.fxI{margin-top:10px;padding:11px 14px;border-radius:12px;font-size:14px;line-height:1.45;background:rgba(58,13,5,.55);border:1.5px solid rgba(255,217,15,.5);color:#fff}.fxI b{color:var(--am)}.fxI.ok{border-color:#4ade80}.fxI.ruim{border-color:#e5484d;background:rgba(90,10,10,.6)}
+#achaB{margin-top:10px}.mapa.err{outline:2px solid #e5484d;outline-offset:3px;animation:shake .4s}
 #geoI{margin-top:6px;text-align:center;font-size:13px;color:var(--muted)}#geoI.ok{color:#4ade80}
 .sum{margin-top:20px;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .sum div{display:flex;justify-content:space-between;padding:3px 0;color:var(--muted)}
@@ -260,8 +265,55 @@ body.fechado .add{filter:grayscale(1)}
  .hv{min-height:350px}.hv .vk{right:8%;width:270px}.hv .ht{margin-left:8%}.sheet,.sbar{max-width:640px}}
 @media(max-width:360px){.cc,.cc .ft{--f:86px}.cc{grid-template-columns:86px minmax(0,1fr) auto}.cc .ft{width:86px;height:80px}.cc .pr{min-width:82px;font-size:20px}}
 </style>
+<style id="vidro">
+/* =====================================================================
+   VISUAL DE VIDRO (14/12/2026): o fundo fica parado atrás e o cardápio
+   passa por cima em placas de vidro fosco, com profundidade.
+   ===================================================================== */
+#fundoV{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(120% 75% at 50% -10%,#6a0b3d 0%,#2a0516 48%,#0b0106 100%)}
+#fundoV::before{content:"";position:absolute;inset:-12%;background:url(img/artesanal.webp) no-repeat 112% 4%/min(92vmax,900px) auto,url(img/pizza.webp) no-repeat -18% 62%/min(56vmax,560px) auto,url(img/batata-cheddar.webp) no-repeat 108% 96%/min(46vmax,460px) auto,url(img/suco.webp) no-repeat -8% 104%/min(40vmax,400px) auto;filter:blur(26px) saturate(150%) brightness(.62);opacity:.95}
+#fundoV::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 50%,transparent 40%,rgba(5,0,3,.55) 100%),linear-gradient(180deg,rgba(10,1,6,.15),rgba(10,1,6,.35))}
+#fundoV i{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;animation:orbe 16s ease-in-out infinite alternate}
+#fundoV i:nth-child(1){width:60vmax;height:60vmax;left:-25vmax;top:8%;background:radial-gradient(circle,#ff2e97,transparent 65%)}
+#fundoV i:nth-child(2){width:50vmax;height:50vmax;right:-22vmax;top:44%;background:radial-gradient(circle,#ff7cc0,transparent 65%);animation-delay:-6s}
+#fundoV i:nth-child(3){width:40vmax;height:40vmax;left:20%;bottom:-18vmax;background:radial-gradient(circle,#b4127a,transparent 65%);animation-delay:-11s}
+@keyframes orbe{to{transform:translate(4vmax,-5vmax) scale(1.12)}}
+body,body::before{background:transparent!important}
+html{background:#0b0106}
+/* topo e rodapé: o rosa vira vidro colorido, deixando o fundo aparecer */
+.topo .sol,.foot .sol{background:rgba(245,39,143,.5);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.topo .sol::before,.foot .sol::before{opacity:.28}
+.topo .sol::after{background:radial-gradient(60% 55% at 50% 42%,rgba(255,255,255,.35),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.12),transparent 30%)}
+/* placa de vidro (cartões, lista, barra de partes, janelas) */
+.cc,.li,.cats,.sheet,.notice,.cbar button,#trkBtn,.tarja{-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
+.cc{background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 55%,rgba(255,120,190,.08));border:1px solid rgba(255,255,255,.24);box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06)}
+.cc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.18),transparent 28%);mix-blend-mode:screen}
+.cc.in{animation:none}
+.cc h3{background:rgba(245,39,143,.78);border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 16px rgba(120,0,60,.45)}
+.cc .pr{background:linear-gradient(160deg,rgba(255,92,170,.88),rgba(196,12,104,.82));box-shadow:inset 1px 0 0 rgba(255,255,255,.35)}
+.cc .tx p{color:#ffe9f4}
+.cats{background:rgba(24,3,14,.42);border-bottom:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.chip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
+.chip.on{background:rgba(245,39,143,.85);border-color:rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(245,39,143,.45)}
+.tarja{background:rgba(245,39,143,.7);border:1px solid rgba(255,255,255,.65);box-shadow:0 6px 16px rgba(120,0,60,.35)}
+.li{margin-top:10px;padding:10px 14px 10px 10px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(140deg,rgba(255,255,255,.13),rgba(255,255,255,.04));box-shadow:0 10px 26px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.28)}
+.li .lt{flex:none;width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.li .pts{border-bottom-color:rgba(255,255,255,.25)}
+.topo .addr,.topo .addr *{color:#fff!important;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.sheet{background:rgba(26,4,15,.72);border-top:1px solid rgba(255,255,255,.28);box-shadow:0 -20px 50px rgba(0,0,0,.5)}
+.sheet .hi{background:rgba(245,39,143,.55)}
+.notice{background:rgba(26,4,15,.5);border-color:rgba(255,255,255,.22)}
+.cbar button{background:rgba(224,21,122,.82);border:1px solid rgba(255,255,255,.7)}
+#trkBtn{background:rgba(26,4,15,.6);border-color:rgba(255,255,255,.35)}
+.inp,.ck,.op,.bsel{background-color:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.2)}
+.ht b,.ht span{text-shadow:0 0 2px var(--neon),0 0 14px var(--neon),0 0 34px var(--rosa),0 10px 24px rgba(0,0,0,.6)}
+.hi0 img{filter:drop-shadow(0 0 16px var(--brilho)) drop-shadow(0 18px 22px rgba(0,0,0,.55))}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.cc,.li{background:rgba(40,8,26,.9)}.cats,.sheet{background:rgba(24,3,14,.95)}}
+@media (prefers-reduced-motion:reduce){#fundoV i{animation:none}}
+</style>
 </head>
 <body>
+<div id="fundoV" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="intro" role="button" aria-label="Entrar no cardápio"><div class="sol"></div><div class="pista"><i></i></div><div class="clar"></div><div class="vkA" id="vkA"></div><i class="onda"></i><img class="lg0" src="img/logo-vick.webp" alt="Vick Burger"><span class="bibi">Bi-bi!</span><span class="tap">Toque para entrar</span></div>
 <div id="pag0">
 <header class="topo"><div class="sol"></div>
@@ -307,6 +359,7 @@ body.fechado .add{filter:grayscale(1)}
             <div id="condN"><label class="lbl" for="pCond">Nome do condomínio</label><input class="inp" id="pCond" placeholder="Ex.: Residencial Viver Melhor"></div>
             <div class="r2"><div><label class="lbl" for="pBloco">Bloco</label><input class="inp" id="pBloco" placeholder="Bloco"></div><div><label class="lbl" for="pApto">Apartamento</label><input class="inp" id="pApto" inputmode="numeric" placeholder="Apto"></div></div>
             <div class="portaria">🛎️ <b>Importante:</b> deixe a <b>portaria liberada</b> para o entregador da <b>Vick Burger</b>, avisando que você tem uma entrega chegando. Assim ele entra sem demora.</div></div>
+          <div id="mapB" hidden><button type="button" class="geo" id="achaB">🔎 Achar meu endereço no mapa</button><div class="mapa" id="mapa" aria-label="Mapa da entrega"></div><div class="fxI" id="fxI"></div></div>
           <label class="lbl" for="pRef">Ponto de referência</label><input class="inp" id="pRef" placeholder="Ex.: perto da escola"></div></div>
       <label class="chk"><input type="checkbox" id="pSv" checked> Salvar meus dados neste celular</label></div>
     <button class="geo" id="geoB" type="button">📍 Enviar minha localização</button><div id="geoI">Ajuda o entregador a chegar mais rápido.</div><div class="notice" id="rotaN">🍔 Seu lanche sai daqui direto para a sua casa, quentinho.</div></div>
@@ -427,21 +480,21 @@ const DB = (() => {
   else { DB.ouvirLoja=cb=>{ cb({}); return ()=>{}; }; DB.salvarAberto=async()=>{ throw new Error("offline"); }; } })();
 
 </script>
-<script src="vick.js?v=1"></script><script src="temas.js?v=1" data-loja="vic"></script><script src="gestao.js?v=2"></script>
+<script src="area.js?v=1"></script><script src="vick.js?v=1"></script><script src="temas.js?v=1" data-loja="vic"></script><script src="gestao.js?v=4"></script>
 <script>
 const SHEET_ID="";
 /* ======================= CONFIGURAÇÃO ======================= */
 let OFF={};
-let CONFIG={ whatsapp:"", endereco:"Manaus · AM", instagram:"",   /* FALTA CONFIRMAR com a cliente: tudo se preenche no painel › Dados da loja */ feriado_hoje:"NÃO", feriados:[]};
+let CONFIG={ whatsapp:"5592992374115", endereco:"Av. João Câmara, 132 · Novo Aleixo", instagram:"vickburger",   /* das artes de 14/12/2026; o que a dona salvar no painel › Dados da loja vale mais */ feriado_hoje:"NÃO", feriados:[]};
 let ACOMP=[{id:"op1",nome:"Opção 1",itens:"",fds:false}];
 let OPCIONAIS=[];
 let ADICIONAIS=[], VALOR_ADICIONAL=0;
 let PORCOES=[], VALORES_PORCAO=[5];
 /* Partes do cardápio (campo "s" de cada item), na ordem em que aparecem. O dono muda tudo no painel › Editar cardápio. Só aparece a parte que tem item. */
 let PRATOS=[], BEBIDAS=[], SOBREMESAS=[];
-const MENU_VER=1;
-let SECOES=[{k:"esp",n:"Combos"},{k:"dia",n:"Lanches"},{k:"kik",n:"Kikão"},{k:"fds",n:"Pizzas"},{k:"por",n:"Batatas e porções"},{k:"mai",n:"Bebidas e mais"}];
-const SEC_IMG={esp:"burger",dia:"burger",kik:"kikao",fds:"pizza",por:"batata",mai:"refri"};
+const MENU_VER=2;   /* 2 = cardápio completo das artes de 14/12/2026 (lanches, artesanais, pizzas, hot dogs, batatas e bebidas) */
+let SECOES=[{k:"esp",n:"Combos"},{k:"art",n:"Artesanais"},{k:"cart",n:"Combos artesanais"},{k:"dia",n:"Lanches"},{k:"kik",n:"Hot dogs"},{k:"fds",n:"Pizzas tradicionais"},{k:"pes",n:"Pizzas especiais"},{k:"cpz",n:"Combos de pizza"},{k:"por",n:"Batatas"},{k:"mai",n:"Bebidas"}];
+const SEC_IMG={esp:"burger",art:"artesanal",cart:"artesanal",dia:"burger",kik:"kikao",fds:"pizza",pes:"pizza",cpz:"pizza",por:"batata",mai:"suco"};
 /* os 20 combos da arte da Vick Burger (13/12/2026), mesma ordem e mesmos preços. Depois de publicado, quem manda é o painel. */
 (()=>{ const P="PET 1,5 L", BP="batata P", BM="batata M";
   PRATOS=[[25,"3 X-salada"],[18,"3 Kikão"],[25,"3 Kikão + "+P],[30,"4 Kikão + "+P],[63,`5 X-salada + ${BP} + ${P}`],[37,"2 X-salada + 2 Kikão + "+P],[50,`4 X-salada + ${BP} + ${P}`],
@@ -449,6 +502,47 @@ const SEC_IMG={esp:"burger",dia:"burger",kik:"kikao",fds:"pizza",por:"batata",ma
     [100,`5 X-salada + 5 Kikão + ${BM} + ${P}`],[40,`3 X-salada + ${BP} + ${P}`],[48,"3 X-salada + 3 Kikão + "+P],[60,`2 X-salada + 2 Kikão + 2 mistos + ${BP} + ${P}`],[85,`5 X-salada + 2 Kikão + 2 mistos + ${BP} + ${P}`],
     [95,`4 X-tudo + ${BP} com cheddar e bacon + Coca-Cola 1 L`],[55,`2 X-salada + 2 Kikão + ${BP} com carne + ${P}`],[100,`10 X-salada + ${BM} + ${P}`],[35,`2 X-salada + ${BM} + ${P}`],[65,"4 X-salada + 4 Kikão + "+P]
   ].map(([p,d],i)=>({s:"esp",n:"Combo "+(i+1),p,d,img:/^\d+ Kik/.test(d)?"img/kikao.webp":"img/burger.webp"}));
+})();
+/* o resto do cardápio, das artes de 14/12/2026 (mesmos nomes e preços). Depois de publicado, quem manda é o painel. */
+(()=>{ const AD=[["Anel de cebola (1 un.)",2],["Nugget (1 un.)",2],["Calabresa",5],["Bacon",5]];
+  const I=(s,l)=>l.map(([n,p,d])=>({s,n,p,d}));
+  const ART=I("art",[["Burger Clássico",25,"Pão brioche, burger 120 g, bacon, cheddar e maionese da casa"],["Triplo Cheddar Bacon",40,"Pão brioche, 3 burgers de 120 g, cheddar e bacon"],
+    ["Burger Salad Premium",20,"Pão brioche, burger 120 g, cheddar, alface e tomate"],["Double Bacon",35,"Pão brioche, 2 burgers de 120 g, bacon, cheddar e cebola caramelizada"],
+    ["The Club Egg",32,"Pão brioche, burger 120 g, cheddar, bacon, ovo e salada"],["Cheese Burger",30,"Pão brioche, burger 120 g, queijo mussarela, cheddar e salada"],
+    ["Smash Burger",24,"Pão brioche, burger 60 g, cheddar, cebola caramelizada e maionese da casa"],["Onion Crispy Premium",35,"Pão brioche, burger 120 g, cheddar, anel de cebola crispy e maionese da casa"]]).map(p=>({...p,ad:AD}));
+  const CART=I("cart",[["Combo Artesanal 1",46,"Burger Clássico + batata com cheddar e calabresa + Coca-Cola lata"],["Combo Artesanal 2",52,"Onion Crispy + batata com cheddar + Coca-Cola lata"],
+    ["Combo Artesanal 3",60,"Triplo Cheddar + batata com cheddar e bacon + Coca-Cola lata"],["Combo Artesanal 4",65,"2 Smash Burger + batata + 5 anéis de cebola + Coca-Cola lata"],
+    ["Combo Artesanal 5",80,"4 Smash Burger + batata com cheddar e bacon"],["Combo Artesanal 6",110,"4 hambúrgueres artesanais + batata recheada + 5 nuggets + calabresa + Coca-Cola 1 L"]]).map(p=>({...p,ad:AD}));
+  const DIA=I("dia",[["X-Salada",10,"Hambúrguer, ovo, queijo, presunto, salada e batata palha"],["X-Bacon",14,"Hambúrguer, ovo, bacon, presunto, queijo e salada"],
+    ["X-Tudo",18,"Hambúrguer, ovo, bacon, calabresa, salsicha, queijo, presunto e salada"],["X-Calabresa",14,"Hambúrguer, calabresa, ovo, queijo, presunto e salada"],
+    ["X-Burger",8,"Hambúrguer, queijo e salada"],["X-Especial",15,"2 hambúrgueres, 2 ovos, queijo, presunto e salada"],["Americano",9,"3 pães de forma, ovo, queijo, presunto e salada"],
+    ["Misto simples",6,"Pão de forma, queijo e presunto"],["Misto duplo",8,"3 pães de forma, queijo e presunto"],["X-Filé Carne",17,"Pão bola, carne de isca, ovo, mussarela, presunto de peru e salada"],
+    ["X-Cheddar",14,"Pão bola, 2 hambúrgueres e queijo cheddar"],["X-Salsicha",14,"Pão bola, hambúrguer, ovo, salsicha, mussarela, presunto e salada"],
+    ["X-Banana",14,"Pão bola, hambúrguer, ovo, banana, mussarela, presunto e salada"],["X-Maionese",10,"Pão bola, hambúrguer, maionese, mussarela, presunto e salada"],
+    ["X-Egg",9,"Pão bola, hambúrguer, ovo, mussarela e salada"],["Bauru",8,"Pão bola, ovo, mussarela, presunto e salada"],["Queijo duplo",7,"3 pães de forma e mussarela"]]);
+  const KIK=I("kik",[["Hot dog simples",7,"Molho, salsicha, ketchup, maionese, batata palha e queijo ralado"],["Hot dog especial",10,"Molho, salsicha, queijo mussarela, ketchup, maionese, batata palha e queijo ralado"],
+    ["Hot dog com bacon",13,"Molho, salsicha, queijo mussarela, bacon, ketchup, maionese, batata palha e queijo ralado"],["Hot dog com carne",15,"Molho, salsicha, maionese, ketchup, queijo mussarela, carne e batata palha"],
+    ["Hot dog com calabresa",13,"Molho, salsicha, calabresa, maionese, ketchup, batata palha, queijo mussarela e ralado"]]);
+  const PZ=(s,l)=>l.map(([n,m,g,d])=>({s,n:"Pizza "+n,p:m,d,tam:[["Média",m],["Grande",g]]}));
+  const TRAD=PZ("fds",[["Calabresa",35,40,"Molho, mussarela, calabresa, cebola, azeitona e orégano"],["Portuguesa",35,40,"Molho, mussarela, presunto, milho, ervilha, cebola, tomate, orégano e azeitona"],
+    ["Mussarela",35,40,"Molho, mussarela, tomate, azeitona e orégano"],["Presunto",30,35,"Molho, mussarela, presunto, tomate, azeitona e orégano"],["Bacon",40,45,"Molho, mussarela, bacon, cebola e orégano"],
+    ["Frango",35,40,"Molho, mussarela, frango desfiado, tomate, azeitona e orégano"],["Milho",30,35,"Molho, mussarela, milho, tomate, azeitona e orégano"]]);
+  const ESP=PZ("pes",[["Frango com Catupiry",45,50,"Molho, frango, catupiry, orégano, azeitona e tomate"],["Carne com fritas",50,60,"Molho, mussarela, carne, batata frita, cebola e orégano"],
+    ["Três queijos",40,45,"Molho, mussarela, catupiry, cheddar e azeitona"],["Quatro queijos",40,50,"Molho, mussarela, catupiry, cheddar, parmesão, orégano e azeitona"],
+    ["Banana com canela",45,50,"Queijo, mussarela, banana, leite condensado e canela"],["Prestígio",50,60,"Leite condensado, chocolate e coco ralado"],["M&M",50,60,"Leite condensado, chocolate e M&M"],
+    ["Romeu e Julieta",45,50,"Molho, mussarela, goiabada e catupiry"],["Moda da casa",50,60,"Molho, mussarela, frango, calabresa, bacon, ervilha, milho, cebola e orégano"]]);
+  const ST=TRAD.map(p=>p.n.replace(/^Pizza /,"")), SD=["Banana com canela","Prestígio","M&M","Romeu e Julieta"];
+  const CPZ=[[38,"1 pizza média tradicional + PET 1,5 L",ST,1],[45,"1 pizza grande tradicional + PET 1,5 L",ST,1],[53,"1 pizza grande doce + PET 1,5 L",SD,1],
+    [55,"2 pizzas médias tradicionais + PET 1,5 L",ST,2],[65,"2 pizzas grandes tradicionais + PET 1,5 L",ST,2],[110,"3 pizzas grandes tradicionais + PET 1,5 L",ST,3]]
+    .map(([p,d,l,mx],i)=>({s:"cpz",n:"Combo Pizza "+(i+1),p,d,esc:[[mx>1?"Sabores das pizzas":"Sabor da pizza",l,mx]]}));
+  const POR=I("por",[["Batata frita pequena",12,""],["Batata frita média",17,""],["Batata frita grande",22,""],["Batata P com cheddar",15,""],["Batata M com cheddar e bacon",23,""],
+    ["Batata com calabresa e carne",25,""],["Batata P com calabresa",18,""]]);
+  PRATOS=[...PRATOS.filter(p=>p.s==="esp"),...ART,...CART,...DIA,...KIK,...TRAD,...ESP,...CPZ,...POR];
+  const SU=["Goiaba","Cupuaçu","Maracujá"], VI=["Mamão","Abacate","Banana"];
+  BEBIDAS=[["Sucos naturais",[["Suco natural 300 ml",10,SU],["Suco natural 500 ml",15,SU],["Suco natural 1 litro (jarra)",20,SU]]],
+    ["Vitaminas",[["Vitamina 300 ml",12,VI],["Vitamina 500 ml",16,VI],["Vitamina mista 300 ml",15],["Vitamina mista 500 ml",18]]],
+    ["Refrigerantes",[["Coca-Cola lata",6],["Fanta Laranja lata",6],["Fanta Uva lata",6],["Guaraná Antarctica lata",6],["Coca-Cola 1 litro",10],["Fanta 1 litro",10],
+      ["Coca-Cola 1,5 litro",13],["Fanta 1,5 litro",13],["Coca-Cola 2 litros",15],["Regente 1,5 litro",8],["Magistral 1,5 litro",8]]]];
 })();
 /* ======================= utilidades ======================= */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -472,7 +566,7 @@ const midia=(k,alt)=>{ const s=srcDe(k); return /^data:video|\.(mp4|webm)(\?|$)/
 const temFoto=p=>!!p.img&&!ehPadrao(p.img)&&!!(FOTOS[p.img]||ehUrl(p.img));
 /* desenho do item, montado sozinho pelo que está escrito: "2 X-salada + batata P + PET" vira hambúrguer, batata e refrigerante.
    [texto procurado, desenho, largura em %, fica atrás] */
-const ARTES=[[/pizza/i,"pizza",46],[/kik[aã]o|hot ?-?dog|cachorro/i,"kikao",64],[/\bmistos?\b|queijo quente/i,"misto",46],[/batata.*cheddar.*bacon/i,"batata-cheddar-bacon",50,1],[/batata.*cheddar/i,"batata-cheddar",50,1],[/batata.*carne/i,"batata-carne",50,1],[/batata|fritas/i,"batata",50,1],
+const ARTES=[[/pizza/i,"pizza",46],[/cl[aá]ssico|triplo|salad premium|double bacon|club egg|cheese ?burger|smash|onion|artesana/i,"artesanal",60],[/vitamina/i,"vitamina",62,1],[/suco/i,"suco",56,1],[/kik[aã]o|hot ?-?dog|cachorro/i,"kikao",64],[/\bmistos?\b|queijo quente|queijo duplo|americano/i,"misto",46],[/batata.*cheddar.*bacon/i,"batata-cheddar-bacon",50,1],[/batata.*cheddar/i,"batata-cheddar",50,1],[/batata.*carne/i,"batata-carne",50,1],[/batata|fritas/i,"batata",50,1],
   [/\bx ?-?[a-z]|burg|sandu|americano|bauru/i,"burger",50],[/\blata\b/i,"lata",29,1],[/\bpet\b|coca|refri|guaran|fanta|suco|[aá]gua|\d ?l\b|\d ?ml\b/i,"refri",23,1],[/calabresa|isca|por[cç]|carne/i,"porcao",56]];
 const partesD=p=>String(p.d||"").split(/\s*\+\s*/).map(x=>x.trim()).filter(Boolean);
 const ehLista=p=>p.s==="esp"||/\S\s*\+\s*\S/.test(p.d||"");
@@ -498,6 +592,8 @@ function montaSecs(){ if(!SECOES.some(s=>s.k==="mai")) SECOES.push({k:"mai",n:"B
   $("#secs").innerHTML=SECOES.map(s=>`<section class="sec" id="s-${esc(s.k)}"><div class="hero${s.k==="esp"?" hv":""}"><h2 class="ht${s.n.length>9?" lg":""}"><b>${esc(s.n)}</b>${s.k==="esp"?"<span>da Vick</span>":""}</h2>${s.k==="esp"?VICK.moto(true):`<div class="hi0"><img src="img/${SEC_IMG[s.k]||"burger"}.webp" alt=""></div>`}</div><div data-lista="${esc(s.k)}"></div></section>`).join("");
   window.TEMAS&&TEMAS.veste&&TEMAS.veste($("#secs .vk")); if(window.__cio) $$(".sec").forEach(s=>{ window.__cio.observe(s); }); if(window.__hio) $$(".hv").forEach(s=>window.__hio.observe(s)); }
 let SIMPLES={}, sid=0;
+/* desenho de cada bebida da lista (suco, vitamina, lata ou garrafa) */
+const imgS=n=>/vitamina/i.test(n)?"vitamina":/suco/i.test(n)?"suco":/lata|guaran/i.test(n)?"lata":/cebola|nugget|calabresa|bacon|por[cç]/i.test(n)?"porcao":"refri";
 function renderAll(){ calcFDS(); montaSecs();
   $("#addrT").textContent=CONFIG.endereco; $("#addr").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Vick Burger, "+(/manaus/i.test(CONFIG.endereco)?CONFIG.endereco:CONFIG.endereco+", Manaus - AM"));
   { const h=$("#hrT"), t=String(CONFIG.horario||"").trim(); h.hidden=!t; h.lastElementChild.textContent=t; }   /* horario: a dona escreve no painel, em Dados da loja */
@@ -506,7 +602,7 @@ function renderAll(){ calcFDS(); montaSecs();
   PRATOS.forEach((p,i)=>{ if(p.offPlan===undefined) p.offPlan=!!p.off; p.off=p.offPlan||!!OFF["Pratos|"+p.n]; p.id="p"+i; p.tipo="esp"; p.fdsLock=false; p.lock=!!p.off; p.tams=p.tam||[["Unidade",p.p]]; p.min=Math.min(...p.tams.map(t=>t[1])); });
   SIMPLES={}; sid=0;
   const simples=(gs,K)=>gs.map(([t,its])=>[t,its.map(x=>x[2]?[x[0],x[1],x[2].filter(f=>!OFF["Sabores|"+x[0]+"|"+f])]:x).filter(x=>!OFF[K+"|"+x[0]]&&(!x[2]||x[2].length))]).filter(g=>g[1].length)
-    .map(([t,its])=>`<div class="tarja reveal">${esc(t)}</div>`+its.map(([n,pr,fl])=>{ const id="b"+(sid++); SIMPLES[id]={n,pr,fl}; return `<button class="li reveal" data-simple="${id}"><span class="c"><span class="l1"><h3>${esc(n)}</h3><i class="pts"></i><span class="px">R$ ${val(pr)}</span></span>${fl?`<div class="ds">${esc(fl.join(" · "))}</div>`:""}</span></button>`; }).join("")).join("");
+    .map(([t,its])=>`<div class="tarja reveal">${esc(t)}</div>`+its.map(([n,pr,fl])=>{ const id="b"+(sid++); SIMPLES[id]={n,pr,fl}; return `<button class="li reveal" data-simple="${id}"><img class="lt" src="img/${imgS(n)}.webp" alt="" loading="lazy" decoding="async"><span class="c"><span class="l1"><h3>${esc(n)}</h3><i class="pts"></i><span class="px">R$ ${val(pr)}</span></span>${fl?`<div class="ds">${esc(fl.join(" · "))}</div>`:""}</span></button>`; }).join("")).join("");
   let vis=0; SECOES.forEach(s=>{ const l=PRATOS.filter(p=>p.s===s.k); let h=l.length?`<div class="gcc${l.length===1?" so":""}" style="--l:${Math.ceil(l.length/2)}">${l.map(cartao).join("")}</div>`:"";
     if(s.k==="mai") h+=simples(BEBIDAS,"Bebidas")+simples(SOBREMESAS,"Sobremesas");
     document.querySelector(`[data-lista="${s.k}"]`).innerHTML=h; $("#s-"+s.k).hidden=!h; const c=$(`.chip[data-go="s-${s.k}"]`); if(c) c.hidden=!h; if(h) vis++; });
@@ -615,8 +711,8 @@ const meioOps=p=>ehPizza(p)?PRATOS.filter(o=>o!==p&&ehPizza(o)&&!o.off):[];
 const prTam=(o,nome,i)=>{ const ts=o.tams||o.tam||[["",o.p]], t=ts.find(x=>nk(x[0])===nk(nome))||ts[i]||ts[ts.length-1]; return t?+t[1]||0:0; };
 const meioPr=p=>{ const o=SEL.m&&PRATOS.find(x=>x.n===SEL.m&&ehPizza(x)); return o?prTam(o,p.tams[SEL.t][0],SEL.t):0; };
 const flDe=n=>{ for(const [,its] of [...BEBIDAS,...SOBREMESAS]) for(const x of its) if(x[0]===n) return x[2]; return null; };
-function drawS(){ const s=CUR.s, esgS=!!s.fl&&!s.fl.length; $(".sheet#det .hi").style.display="none";
-  $("#dC").innerHTML=`<h2 style="margin-top:22px;padding-right:50px">${esc(s.n)}</h2><button class="xb" data-close aria-label="Fechar" style="top:14px">✕</button>
+function drawS(){ const s=CUR.s, esgS=!!s.fl&&!s.fl.length; $(".sheet#det .hi").style.display=""; $("#dArt").innerHTML=`<div class="cjx"><span class="cj"><span style="left:50%;top:50%;width:${/lata|vitamina|suco/i.test(imgS(s.n))?66:40}%"><img src="img/${imgS(s.n)}.webp" alt=""></span></span></div>`;
+  $("#dC").innerHTML=`<h2>${esc(s.n)}</h2>
   ${s.fl?`<div class="blk"><h4>Sabor <span class="req">Escolha 1</span></h4><div class="chips">${s.fl.map(f=>`<button class="ck${SEL.f===f?" on":""}" data-f="${esc(f)}">${esc(f)}</button>`).join("")}</div></div>`:""}`;
   $("#qn").textContent=Q; $("#addP").textContent=brl(s.pr*Q); $("#addT").textContent=!ABERTO?"Indisponível agora":esgS?"Esgotado hoje":"Adicionar"; $("#addB").classList.toggle("dis",!ABERTO||esgS); }
 $("#dC").addEventListener("click",e=>{ const t=e.target.closest("[data-t]"),a=e.target.closest("[data-a]"),o=e.target.closest("[data-o]"),f=e.target.closest("[data-f]"),x=e.target.closest("[data-x]"),bn=e.target.closest("[data-pt],[data-pv]"),mm=e.target.closest("[data-m]");
@@ -687,28 +783,80 @@ function upd(){ const n=CART.reduce((s,l)=>s+l.q,0); $("#cN").textContent=n; $("
     <div class="mini"><button data-dec="${i}">−</button><span>${l.q}</span><button data-inc="${i}">+</button></div></div>`).join("");
   $("#sS").textContent=brl(sub()); $("#sF").style.display=pctC()?"":"none"; $("#sFl").textContent=`Taxa do cartão (${PAG.toLowerCase()} ${pctC()}%)`; $("#sFv").textContent=brl(taxaC());
   $("#sTo").textContent=brl(sub()+taxaC()+taxaE()); $("#sT").style.display=MODO==="entrega"?"":"none";
-  $("#sTl").textContent=LOC?"Entrega — "+nomeLoc(LOC):"Entrega"; $("#sTv").textContent=LOC?(LOC.o?"a combinar":brl(LOC.t)):"escolha o bairro";
+  $("#sTl").textContent=LOC?"Entrega — "+nomeLoc(LOC):"Entrega"; $("#sTv").textContent=LOC?taxaTxt(LOC):(MAPA_ON()?"marque no mapa":"escolha o bairro"); if(MAPA_ON()&&!EDITP) drawFx();
   if(EDITP){ $("#sT").style.display=EDITP.x.taxa?"":"none"; $("#sTl").textContent="Taxa de entrega"; $("#sTv").textContent=brl(EDITP.x.taxa||0); $("#sFl").textContent=`Taxa do cartão (${String(pctC()).replace(".",",")}%)`; }
   if(!n&&!EDITP&&$("#cart").classList.contains("show")) hide(); }
+/* área de entrega no mapa (area.js): com ela ligada, a taxa sai do ponto da casa do cliente e a lista de bairros some */
+let AREA_CFG=window.AREA?AREA.PADRAO:null; const MAPA_ON=()=>!!(window.AREA&&AREA.valida(AREA_CFG));
 /* ---- locais de entrega e taxas ---- */
 const LOCAIS=[ /* vazio de propósito: a dona cadastra no painel › Dados da loja › Bairros e taxas */
  {g:"Bairros atendidos",l:[]}];
 const LOC_MAP={};
 function refazLoc(){ Object.keys(LOC_MAP).forEach(k=>delete LOC_MAP[k]); LOCAIS.forEach(G=>(G.l||[]).forEach(x=>{ const [n,t]=Array.isArray(x)?x:[x,G.t]; LOC_MAP[n]={n,t:+t||0,c:!!G.c,g:G.g}; }));
-  const d=document.getElementById("dlP"); if(d) d.textContent="🛵 Delivery: escolha seu bairro e veja a taxa"; }
+  const d=document.getElementById("dlP"); if(!d) return; const g=MAPA_ON()&&AREA_CFG.gratis&&AREA_CFG.gratis.on?AREA_CFG.gratis:null;
+  d.textContent=g?(+g.min?`🎁 Entrega grátis em pedidos a partir de ${brl(+g.min)}`:"🎁 Entrega grátis!"):MAPA_ON()?"🛵 Delivery: marque sua casa no mapa e veja a taxa":"🛵 Delivery: escolha seu bairro e veja a taxa"; }
 refazLoc();
 /* "Outros": bairro fora da lista — o cliente escreve o nome e a taxa é combinada pelo WhatsApp */
 const OUTROS={n:"Outros",t:0,o:true,c:false}; let BAIO=PF.baiO||"";
 const achaLoc=n=>n==="Outros"?OUTROS:(n&&LOC_MAP[n])||null;
 function temCond(){ return LOCAIS.some(G=>G.c&&(G.l||[]).length); }
 /* condomínios cadastrados no painel: em "Condomínio" o cliente escolhe na lista; sem nenhum cadastrado, ele escolhe o bairro e escreve o nome */
-const listaCond=()=>TIPO==="cond"&&temCond(), locVale=(L,t)=>!L||(t==="cond"&&temCond()?!!L.c:!L.c);
+const listaCond=()=>!MAPA_ON()&&TIPO==="cond"&&temCond(), locVale=(L,t)=>!L||!!L.z||(t==="cond"&&temCond()?!!L.c:!L.c);
 const nomeCond=n=>/condom/i.test(n)?n:"Condomínio "+n;
 const nomeLoc=L=>L?(L.o?(BAIO||"Outro bairro")+" (fora da lista)":L.n):"";
 const ehCond=()=>TIPO==="cond";
 const condTxt=p=>`${nomeCond(p.cond)} · Bloco ${p.bloco} · Apto ${p.apto}`;
-const taxaTxt=L=>L&&L.o?"a combinar":brl(L?L.t:0);
+const taxaTxt=L=>L&&(L.o||L.ac)?"a combinar":L&&L.z&&!L.t?"Grátis 🎉":brl(L?L.t:0);
 let LOC=achaLoc(PF.loc), TIPO=PF.tipo||(LOC?"casa":"");
+/* ---- 🗺️ ÁREA DE ENTREGA NO MAPA (igual ao iFood): a taxa sai do ponto da casa do cliente ----
+   O cliente marca a casa no mapa (GPS, ou rua + número), pode arrastar o alfinete, e a taxa da faixa aparece na hora.
+   As faixas ficam no area.js e o dono muda no painel › Dados da loja › Área de entrega e taxas. */
+let PIN=null, PIN_DE="", BAIRRO_M="", MAPA=null, MARC=null, CELS=null, FX_MSG="";
+const kmTxt=k=>(Math.round(k*10)/10).toString().replace(".",",")+" km";
+/* LOC do mapa: z=1 (veio do mapa), ac=1 (faixa sem taxa: combina no WhatsApp). Fora da área: null */
+/* 🎁 entrega grátis (painel): para todos, ou só a partir de um valor de pedido */
+const gratisCfg=()=>{ const g=MAPA_ON()&&AREA_CFG.gratis; return g&&g.on?{min:+g.min||0}:null; };
+const gratisAgora=()=>{ const g=gratisCfg(); return !!g&&sub()>=g.min; };
+function locDoPin(pos,bairro){ if(!pos||!MAPA_ON()) return null; const f=AREA.faixa(AREA_CFG,pos.lat,pos.lng); if(!f) return null;
+  return {n:(bairro?bairro+" · ":"")+"faixa "+f.km, get t(){ return gratisAgora()||f.taxa==null?0:f.taxa; }, get ac(){ return f.taxa==null&&!gratisAgora(); }, z:1, fx:f, km:AREA.distKm(AREA_CFG.loja,pos), c:false}; }
+const foraArea=()=>!!PIN&&MAPA_ON()&&!AREA.faixa(AREA_CFG,PIN.lat,PIN.lng);
+function drawFx(){ const b=$("#fxI"); if(!b) return; b.className="fxI";
+  if(!PIN){ b.innerHTML=FX_MSG||"📍 <b>Marque a sua casa no mapa</b>: toque em <b>Usar minha localização</b>, ou escreva a rua e o número e toque em <b>Achar meu endereço no mapa</b>."; return; }
+  if(foraArea()){ b.classList.add("ruim"); b.innerHTML="😕 Esse ponto fica <b>fora da nossa área de entrega</b>. Confira se o alfinete está na sua casa. Se estiver, escolha <b>Retirada</b> ou fale com a gente no WhatsApp."; return; }
+  const f=LOC&&LOC.fx; if(!f) return; b.classList.add("ok"); const g=gratisCfg(), falta=g&&!gratisAgora()?g.min-sub():0;
+  b.innerHTML=`🛵 Taxa de entrega: <b>${LOC.ac?"a combinar pelo WhatsApp":LOC.t?brl(LOC.t):"Grátis 🎉"}</b>${f.min?` · cerca de <b>${f.min} min</b>`:""}${falta>0?`<br>🎁 Faltam <b>${brl(falta)}</b> no pedido para a entrega sair <b>grátis</b>.`:""}<br><small>${BAIRRO_M?esc(BAIRRO_M)+" · ":""}a ${kmTxt(LOC.km)} da loja. ${FX_MSG||"Confira se o alfinete está na sua casa. Se não estiver, arraste o alfinete ou toque no lugar certo do mapa."}</small>`; }
+const icCasa=()=>L.divIcon({className:"",html:'<svg class="pinC" viewBox="0 0 34 46"><path d="M17 0C7.6 0 0 7.4 0 16.6 0 29 17 46 17 46s17-17 17-29.4C34 7.4 26.4 0 17 0z" fill="#e5484d" stroke="#fff" stroke-width="2"/><circle cx="17" cy="16" r="6" fill="#fff"/></svg>',iconSize:[0,0]});
+function poeAlfinete(){ if(!MAPA||!PIN) return; if(!MARC){ MARC=L.marker(PIN,{draggable:true,icon:icCasa(),zIndexOffset:500}).addTo(MAPA); MARC.on("dragend",()=>{ const p=MARC.getLatLng(); setPin({lat:p.lat,lng:p.lng},"mapa"); }); } else MARC.setLatLng(PIN); }
+function desenhaArea(){ if(!MAPA||!MAPA_ON()) return; if(CELS) CELS.remove(); CELS=L.layerGroup().addTo(MAPA); const r=L.canvas({padding:.3});
+  AREA_CFG.faixas.forEach(f=>String(f.c||"").split(";").forEach(k=>{ if(!k) return; const [i,j]=k.split(",").map(Number); L.rectangle(AREA.limites(AREA_CFG,i,j),{renderer:r,stroke:false,fillColor:"#c026d3",fillOpacity:.13,interactive:false}).addTo(CELS); }));
+  L.marker(AREA_CFG.loja,{interactive:false,icon:L.divIcon({className:"",html:'<div class="pinL">🍔</div>',iconSize:[0,0]})}).addTo(CELS); }
+function abreMapa(){ if(!MAPA_ON()||$("#mapB").hidden) return; if(MAPA){ setTimeout(()=>{ MAPA.invalidateSize(); if(PIN) MAPA.setView(PIN,Math.max(MAPA.getZoom(),16)); },60); return; }
+  AREA.leaflet().then(()=>{ if(MAPA) return; MAPA=L.map("mapa",{zoomControl:true,preferCanvas:true}).setView(PIN||AREA_CFG.loja,PIN?17:14); MAPA.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>'); AREA.camada(L).addTo(MAPA); desenhaArea(); poeAlfinete();
+    MAPA.on("click",e=>setPin({lat:e.latlng.lat,lng:e.latlng.lng},"mapa")); setTimeout(()=>MAPA.invalidateSize(),80); })
+  .catch(()=>{ FX_MSG="⚠️ Não conseguimos abrir o mapa agora. Toque em <b>Usar minha localização</b> ou confira a internet."; drawFx(); }); }
+/* muda o ponto da casa: recalcula a faixa, a taxa e o link da localização para o entregador */
+function setPin(pos,de,bairro){ PIN={lat:+(+pos.lat).toFixed(6),lng:+(+pos.lng).toFixed(6)}; PIN_DE=de; GEO=PIN; if(bairro!==undefined) BAIRRO_M=bairro; if(de==="mapa") FX_MSG="";
+  LOC=locDoPin(PIN,BAIRRO_M); $("#mapa")&&$("#mapa").classList.remove("err"); poeAlfinete(); drawFx(); upd();
+  if(bairro===undefined&&!foraArea()){ const q=PIN; AREA.endereco(q.lat,q.lng).then(a=>{ if(PIN!==q) return; BAIRRO_M=a.bairro||"";
+    if(de==="gps"&&!ehCond()){ const ru=$("#pRua"), nu=$("#pNum"); if(ru&&!ru.value&&a.rua) ru.value=a.rua; if(nu&&!nu.value&&a.num) nu.value=a.num; }
+    LOC=locDoPin(PIN,BAIRRO_M); drawFx(); upd(); }).catch(()=>{}); } }
+/* 📍 GPS: pede a localização assim que o cliente escolhe Entrega */
+let GPS_PEDIU=false;
+function pedeGPS(auto){ if(!navigator.geolocation){ if(!auto) $("#geoI").textContent="Seu celular não deixou pegar a localização. Escreva a rua e o número."; return; }
+  if(auto&&(GPS_PEDIU||PIN)) return; GPS_PEDIU=true; $("#geoB").textContent="⏳ Pegando sua localização…";
+  navigator.geolocation.getCurrentPosition(p=>{ $("#geoB").textContent="📍 Usar minha localização de novo"; $("#geoI").textContent="✅ Localização recebida. Confira o alfinete no mapa."; $("#geoI").className="ok";
+      const pos={lat:p.coords.latitude,lng:p.coords.longitude}; FX_MSG=p.coords.accuracy>150?"O GPS do celular está impreciso agora: confira o alfinete e arraste até a sua casa.":""; setPin(pos,"gps"); if(MAPA) MAPA.setView(PIN,17); },
+    ()=>{ $("#geoB").textContent="📍 Usar minha localização"; $("#geoI").className=""; $("#geoI").textContent="Tudo bem! Escreva a rua e o número e toque em Achar meu endereço no mapa."; },{enableHighAccuracy:true,timeout:15000,maximumAge:60000}); }
+/* 🔎 rua + número (ou nome do condomínio) → ponto no mapa */
+async function achaEnd(auto){ if(!MAPA_ON()) return; const cd=ehCond(), rua=$("#pRua").value.trim(), nu=$("#pNum").value.trim(), co=$("#pCond").value.trim();
+  if(cd?!co:!rua){ if(!auto) er(cd?$("#pCond"):$("#pRua")); return; } const b=$("#achaB"); b.disabled=true; b.textContent="⏳ Procurando no mapa…";
+  try{ let l=await AREA.busca(AREA_CFG,cd?co:(rua+(nu?" "+nu:""))); if(!l.length&&!cd&&nu) l=await AREA.busca(AREA_CFG,rua);
+    if(!l.length){ FX_MSG="Não achamos esse endereço no mapa. Toque em <b>Usar minha localização</b> ou toque no mapa em cima da sua casa."; if(!PIN) drawFx(); else { drawFx(); } return; }
+    const x=l.find(r=>r.exato)||l[0]; FX_MSG=cd?"Achamos o condomínio. Confira se o alfinete está nele.":x.exato?"Achamos o seu endereço. Confira se o alfinete está na sua casa.":"Achamos a rua, mas não o número: <b>arraste o alfinete até a sua casa</b>.";
+    setPin(x,"busca",x.bairro||undefined); if(MAPA) MAPA.setView(PIN,x.exato?18:17); }
+  catch(e){ FX_MSG="Não conseguimos procurar o endereço agora. Toque em <b>Usar minha localização</b> ou toque no mapa em cima da sua casa."; drawFx(); }
+  finally{ b.disabled=false; b.textContent="🔎 Achar meu endereço no mapa"; } }
+if(MAPA_ON()&&PF.pos){ PIN=PF.pos; GEO=PIN; BAIRRO_M=PF.bm||""; PIN_DE="salvo"; LOC=locDoPin(PIN,BAIRRO_M); }
 const taxaE=()=>EDITP?(EDITP.x.taxa||0):(MODO==="entrega"&&LOC?LOC.t:0);
 const nomes=G=>G.l.map(x=>Array.isArray(x)?x[0]:x);
 function drawLoc(){ if(!locVale(LOC,TIPO)) LOC=null; const lc=listaCond(), q=lc?"Escolha o seu condomínio":"Escolha o seu bairro"; $("#lbLoc").textContent=lc?"Seu condomínio":"Seu bairro"; $("#condN").hidden=lc; $("#dicaLoc").innerHTML=lc?"📍 Estes são os condomínios que atendemos, com a taxa de entrega de cada um.":'📍 Escolha o seu bairro e já veja a sua taxa de entrega. Se o seu bairro não estiver na lista, escolha <b>Outros</b> (no final da lista).';
@@ -717,19 +865,21 @@ function drawLoc(){ if(!locVale(LOC,TIPO)) LOC=null; const lc=listaCond(), q=lc?
   const bs=$("#bSel"); bs.classList.toggle("vz",!LOC); $("#bSelT").textContent=LOC?(LOC.o?"Outros":LOC.n):q; $("#bSelV").textContent=LOC?taxaTxt(LOC):"";
   const bt=(n,t,on,ot)=>`<button type="button" class="bai${on?" on":""}${ot?" ot":""}" data-bai="${esc(n)}"><i></i><span>${esc(n)}</span><b>${t}</b></button>`;
   $("#pBai").innerHTML=LOCAIS.filter(G=>!!G.c===lc).map(G=>nomes(G).map(n=>bt(n,LOC_MAP[n].t?brl(LOC_MAP[n].t):"grátis",LOC&&LOC.n===n)).join("")).join("")+(lc?"":bt("Outros","taxa a combinar",LOC&&LOC.o,true));
-  $("#outB").hidden=!(LOC&&LOC.o); if(!$("#pBaiO").value) $("#pBaiO").value=BAIO; }
+  $("#outB").hidden=!(LOC&&LOC.o); if(!$("#pBaiO").value) $("#pBaiO").value=BAIO;
+  const mp=MAPA_ON(); ["#lbLoc","#bSel","#dicaLoc"].forEach(q=>$(q).style.display=mp?"none":""); if(mp){ $("#pBai").hidden=true; $("#outB").hidden=true; $("#condN").hidden=false; }
+  $("#mapB").hidden=!mp||!TIPO; if(mp&&TIPO){ drawFx(); abreMapa(); } }
 function abreBairros(v){ const l=$("#pBai"), ab=v===undefined?l.hidden:v; l.hidden=!ab; $("#bSel").classList.toggle("ab",ab); $("#bSel").setAttribute("aria-expanded",ab);
   if(ab){ const on=l.querySelector(".on"); if(on) l.scrollTop=on.offsetTop-l.offsetTop-90; setTimeout(()=>$("#bSel").scrollIntoView({behavior:"smooth",block:"start"}),30); } }
-const pfOk=()=>{ if(!PF.nome||(pedeTel()&&!PF.tel)) return false; if(MODO!=="entrega") return true; const L=achaLoc(PF.loc);
+const pfOk=()=>{ if(!PF.nome||(pedeTel()&&!PF.tel)) return false; if(MODO!=="entrega") return true; const L=MAPA_ON()?locDoPin(PF.pos,PF.bm):achaLoc(PF.loc);
   return !!L&&locVale(L,PF.tipo)&&(!L.o||!!PF.baiO)&&(PF.tipo==="cond"?!!(PF.cond&&PF.bloco&&PF.apto):!!(PF.rua&&PF.num)); };
 function drawC(){ { const tn=$("#tNote"); if(tn) tn.style.display=(TAXA_CARTAO["Débito"]||TAXA_CARTAO["Crédito"])?"":"none"; }$$(".tdb").forEach(e=>e.textContent=String(TAXA_CARTAO["Débito"]).replace(".",",")); $$(".tcr").forEach(e=>e.textContent=String(TAXA_CARTAO["Crédito"]).replace(".",",")); $$("#modo .ck").forEach(b=>b.classList.toggle("on",b.dataset.v===MODO)); { const mb=$("#modo").closest(".blk"); if(mb&&!EDITP) mb.style.display=""; } $("#mesaBx").hidden=MODO!=="mesa"; if(MODO==="mesa") drawMesas(); 
   { const okP=PAGS.filter(pagOk), vis=okP.length?okP:PAGS; if(PAG&&!vis.includes(PAG)) PAG=""; $$("#pag .ck").forEach(b=>{ b.style.display=vis.includes(b.dataset.v)?"":"none"; b.classList.toggle("on",b.dataset.v===PAG); }); const tn=$("#tNote"); if(tn&&!vis.includes("Débito")&&!vis.includes("Crédito")) tn.style.display="none"; } drawPix();
   $("label[for=pTel]").textContent=pedeTel()?"WhatsApp":"WhatsApp (opcional)";
   $("#trB").hidden=PAG!=="Dinheiro"; const r=pfOk()&&!EDIT; $("#pfF").style.display=r?"none":""; $("#endB").style.display=MODO==="entrega"?"":"none";
-  $("#geoB").style.display=$("#geoI").style.display=$("#rotaN").style.display=MODO==="entrega"?"":"none"; $("#pfT").textContent=MODO==="entrega"?"Dados para entrega":"Seus dados";
+  $("#geoB").style.display=$("#geoI").style.display=$("#rotaN").style.display=MODO==="entrega"?"":"none"; if(MAPA_ON()&&!PIN&&!GPS_PEDIU) $("#geoB").textContent="📍 Usar minha localização"; $("#pfT").textContent=MODO==="entrega"?"Dados para entrega":"Seus dados";
   $("#pfR").innerHTML=r?`<div class="card">Olá, <b>${esc(PF.nome)}</b>! 👋${PF.tel?"<br>📱 "+esc(PF.tel):""}${MODO==="entrega"&&LOC?`<br>📍 ${LOC.c?"":esc(nomeLoc(LOC))+" — "}${PF.tipo==="cond"?`🏢 ${esc(condTxt(PF))}`:`${esc(endTxt(PF))}`}${PF.ref?`<br>Ref.: ${esc(PF.ref)}`:""}<br>🛵 Taxa de entrega: <b>${taxaTxt(LOC)}</b>`:""}</div><button class="lnk" id="edit">Alterar meus dados</button>`:"";
   if(!r) [["Nome","nome"],["Tel","tel"],["Cond","cond"],["Rua","rua"],["Num","num"],["Ref","ref"],["Bloco","bloco"],["Apto","apto"]].forEach(([a,b])=>{ const el=$("#p"+a); if(!el.value) el.value=PF[b]||""; }); if(!r&&!$("#pRua").value&&PF.end&&!PF.rua) $("#pRua").value=PF.end; drawLoc(); upd(); }
-$("#geoB").onclick=()=>{ if(!navigator.geolocation){ $("#geoI").textContent="Seu celular não permitiu. Seguimos pelo endereço."; return; } $("#geoB").textContent="⏳ Pegando sua localização…";
+$("#geoB").onclick=()=>{ if(MAPA_ON()) return pedeGPS(false); if(!navigator.geolocation){ $("#geoI").textContent="Seu celular não permitiu. Seguimos pelo endereço."; return; } $("#geoB").textContent="⏳ Pegando sua localização…";
   navigator.geolocation.getCurrentPosition(p=>{ GEO={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)}; $("#geoB").textContent="📍 Atualizar localização"; $("#geoI").textContent="✅ Localização recebida"; $("#geoI").className="ok"; },
   ()=>{ $("#geoB").textContent="📍 Enviar minha localização"; $("#geoI").textContent="Tudo bem! Seguimos pelo endereço digitado."; },{enableHighAccuracy:true,timeout:15000}); };
 const er=el=>{ el.classList.remove("err"); void el.offsetWidth; el.classList.add("err"); el.focus?.(); };
@@ -740,9 +890,12 @@ $("#send").onclick=()=>{ if(EDITP) return salvaEdicao(); if(!CART.length||!ABERT
   if(!r&&listaCond()) p.cond=LOC?LOC.n:"";
   if(!r){ if(!p.nome) return er($("#pNome")); if(pedeTel()&&p.tel.replace(/\D/g,"").length<10) return er($("#pTel"));
     if(MODO==="entrega"){ if(!TIPO){ $("#tipos").scrollIntoView({behavior:"smooth",block:"center"}); return er($("#tipos")); }
+      if(!LOC&&MAPA_ON()){ $("#mapB").scrollIntoView({behavior:"smooth",block:"center"}); er($("#mapa")); if(foraArea()) aviso("😕 Esse endereço fica fora da nossa área de entrega"); else aviso("📍 Marque a sua casa no mapa"); return; }
       if(!LOC){ abreBairros(true); return er($("#bSel")); }
       if(LOC.o&&!p.baiO) return er($("#pBaiO"));
       if(ehCond()){ if(!p.cond) return er($("#pCond")); if(!p.bloco) return er($("#pBloco")); if(!p.apto) return er($("#pApto")); } else { if(!p.rua) return er($("#pRua")); if(!p.num) return er($("#pNum")); } } }
+  if(MODO==="entrega"&&MAPA_ON()){ if(r&&(!LOC||!PIN)){ EDIT=true; drawC(); setTimeout(()=>$("#mapB").scrollIntoView({behavior:"smooth",block:"center"}),80); aviso(foraArea()?"😕 Esse endereço fica fora da nossa área de entrega":"📍 Confira a sua casa no mapa"); return; }
+    p.pos=PIN; p.bm=BAIRRO_M; if(r&&(PF.pos!==PIN||PF.bm!==BAIRRO_M)){ PF={...PF,pos:PIN,bm:BAIRRO_M}; lsS("vickburger_perfil",PF); } }
   if(r) TIPO=PF.tipo||TIPO; p.end=ehCond()?condTxt(p):endTxt(p); if(LOC&&LOC.o&&p.baiO) BAIO=p.baiO;
   if(!PAG){ $$("#pag .ck").forEach(er); return; }
   if(!r&&$("#pSv").checked){ PF={...PF,...p}; lsS("vickburger_perfil",PF); } if(MODO==="entrega"||MODO==="retirada") lsS("vickburger_modo",MODO); lsS("vickburger_pag",PAG);
@@ -759,7 +912,7 @@ async function enviaOnline(p,m){ if(ENVIANDO) return; const b=$("#send"), agora=
   const pagTxt=(PAG==="Débito"||PAG==="Crédito"?"Cartão de "+PAG.toLowerCase():PAG)+(pctC()?` (+${pctC()}% maquininha = ${brl(taxaC())})`:"");
   const cd=ehCond(), end=MODO==="entrega"&&LOC.c?{rua:`Bloco ${p.bloco}, Apto ${p.apto}`,num:"",bairro:nomeCond(LOC.n),comp:"Deixar a portaria liberada",ref:p.ref||"",loc:GEO?`https://maps.google.com/?q=${GEO.lat},${GEO.lng}`:""}:MODO==="entrega"?{rua:cd?condTxt(p):(p.rua||p.end), num:cd?"":(p.num||""), bairro:nomeLoc(LOC), comp:cd?"Deixar a portaria liberada":"", ref:p.ref||"", loc:GEO?`https://maps.google.com/?q=${GEO.lat},${GEO.lng}`:""}:null;
   const ped={ loja:LOJA_ID, num:novoNumero(), dia:hojeISO(), criado:agora, status:"recebido", hist:{recebido:agora},
-    cliente:{nome:p.nome, tel:p.tel}, modo:MODO==="entrega"?"entrega":MODO==="mesa"?"mesa":"balcao", ret:MODO==="retirada", mesa:MODO==="mesa"?MESA:"", end, taxaCombinar:MODO==="entrega"&&!!LOC&&!!LOC.o,
+    cliente:{nome:p.nome, tel:p.tel}, modo:MODO==="entrega"?"entrega":MODO==="mesa"?"mesa":"balcao", ret:MODO==="retirada", mesa:MODO==="mesa"?MESA:"", end, taxaCombinar:MODO==="entrega"&&!!LOC&&!!(LOC.o||LOC.ac),
     itens:CART.map(l=>({n:l.n, det:l.det, q:l.q, p:l.pr})), subtotal:sub(), taxa:taxaE(), taxaCartao:taxaC(), total:Math.round((sub()+taxaC()+taxaE())*100)/100,
     pag:pagTxt, troco:PAG==="Dinheiro"?tr:"", obs:ob };
   const zap=n=>`https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(msgZap(p,n,tr,ob))}`, uSo=zap("");
@@ -776,7 +929,7 @@ function msgZap(p,n,tr,ob){ const L=[], br=x=>brl(x).replace(/ /g," "), linha="
   L.push(`🍔 *VICK BURGER — ${n?"PEDIDO #"+n:"NOVO PEDIDO"}*`,linha,"*"+modoTxt().toUpperCase()+"*","");
   L.push(`👤 *Cliente:* ${p.nome}`,`📱 *WhatsApp:* ${p.tel}`,"","🍽️ *ITENS DO PEDIDO*");
   CART.forEach(l=>{ L.push(`*${l.q}x ${l.n}* — ${br(l.pr*l.q)}`); l.det.forEach(d=>L.push(`   ▸ ${d}`)); });
-  L.push("","💰 *VALORES*",`Subtotal: ${br(sub())}`); if(MODO==="entrega") L.push(`Entrega (${nomeLoc(LOC)}): ${LOC.o?"a combinar":br(LOC.t)}`);
+  L.push("","💰 *VALORES*",`Subtotal: ${br(sub())}`); if(MODO==="entrega") L.push(`Entrega (${nomeLoc(LOC)}): ${LOC.o||LOC.ac?"a combinar":LOC.z&&!LOC.t?"GRÁTIS":br(LOC.t)}`);
   if(pctC()) L.push(`Taxa do cartão (${PAG.toLowerCase()} ${pctC()}%): ${br(taxaC())}`); L.push(`*TOTAL: ${br(sub()+taxaC()+taxaE())}*`);
   if(MODO==="entrega"){ L.push("","📍 *ENDEREÇO DE ENTREGA*"); if(ehCond()) L.push(`🏢 ${condTxt(p)}`,...(LOC.c?[]:[`Bairro: ${nomeLoc(LOC)}`]),"🛎️ Portaria liberada para o entregador"); else L.push(`🏠 ${p.end}`,`Bairro: ${nomeLoc(LOC)}`);
     if(p.ref) L.push(`🔎 Referência: ${p.ref}`); if(GEO) L.push(`🗺️ Localização: https://maps.google.com/?q=${GEO.lat},${GEO.lng}`); }
@@ -926,7 +1079,7 @@ DB.ouvirOff(o=>{ OFF=o||{}; try{ if(typeof SEL!=="undefined"&&SEL){ if(SEL.a){ c
 /* ======================= cardápio editado pelo painel (a planilha foi desligada) ======================= */
 const limpaP=p=>{ const o={...p}; ["offPlan","off","id","tipo","fdsLock","lock","tams","min"].forEach(k=>delete o[k]); return o; };
 window.MENU_BASE=JSON.parse(JSON.stringify({ ver:MENU_VER, secoes:SECOES, pratos:PRATOS.map(limpaP), bebidas:BEBIDAS, sobremesas:SOBREMESAS, acomp:ACOMP.map(({nome,itens,fds})=>({nome,itens,fds})),
-  opcionais:OPCIONAIS, adicionais:ADICIONAIS, valorAdicional:VALOR_ADICIONAL, porcoes:PORCOES, valoresPorcao:VALORES_PORCAO, locais:LOCAIS,
+  opcionais:OPCIONAIS, adicionais:ADICIONAIS, valorAdicional:VALOR_ADICIONAL, porcoes:PORCOES, valoresPorcao:VALORES_PORCAO, locais:LOCAIS, area:AREA_CFG||false,
   config:{ whatsapp:CONFIG.whatsapp, endereco:CONFIG.endereco, instagram:CONFIG.instagram, feriado_hoje:CONFIG.feriado_hoje, aviso:"", taxaDebito:TAXA_CARTAO["Débito"], taxaCredito:TAXA_CARTAO["Crédito"] } }));
 window.MENU_IMG=Object.fromEntries(PRATOS.map(p=>[p.img,p.img&&ehUrl(p.img)?new URL(p.img,location.href).href:""]).filter(x=>x[1]));   /* desenhos e fotos para o painel (Editar cardápio) */
 let AVISO="";
@@ -941,7 +1094,8 @@ function aplicaMenu(m){ if(!m||typeof m!=="object") return; const A=Array.isArra
   if(A(m.opcionais)) OPCIONAIS=m.opcionais.filter(Boolean); if(A(m.adicionais)) ADICIONAIS=m.adicionais.filter(Boolean);
   if(m.valorAdicional>=0) VALOR_ADICIONAL=+m.valorAdicional; if(A(m.porcoes)) PORCOES=m.porcoes.filter(x=>A(x)&&x[0]);
   if(A(m.valoresPorcao)&&m.valoresPorcao.length) VALORES_PORCAO=m.valoresPorcao.map(Number).filter(v=>v>0); }
-  if((+m.ver||0)>=MENU_VER&&A(m.locais)&&m.locais.length){ LOCAIS.splice(0,LOCAIS.length,...m.locais); refazLoc(); LOC=(LOC&&LOC.o)?LOC:(LOC&&LOC_MAP[LOC.n])||achaLoc(PF.loc); }
+  if((+m.ver||0)>=MENU_VER&&A(m.locais)&&m.locais.length){ LOCAIS.splice(0,LOCAIS.length,...m.locais); refazLoc(); if(!MAPA_ON()) LOC=(LOC&&LOC.o)?LOC:(LOC&&LOC_MAP[LOC.n])||achaLoc(PF.loc); }
+  if(m.area===false||(m.area&&window.AREA&&AREA.valida(m.area))){ AREA_CFG=m.area||null; refazLoc(); if(MAPA_ON()){ if(!PIN&&PF.pos){ PIN=PF.pos; GEO=PIN; BAIRRO_M=PF.bm||""; } LOC=locDoPin(PIN,BAIRRO_M); if(MAPA) desenhaArea(); } else LOC=achaLoc(PF.loc); }
   const c=m.config||{}; if(c.whatsapp) CONFIG.whatsapp=String(c.whatsapp).replace(/\D/g,""); if(c.endereco) CONFIG.endereco=c.endereco; if(c.instagram!==undefined) CONFIG.instagram=c.instagram; if(c.horario!==undefined) CONFIG.horario=c.horario; if(c.feriado_hoje) CONFIG.feriado_hoje=c.feriado_hoje;
   if(c.taxaDebito>=0) TAXA_CARTAO["Débito"]=+c.taxaDebito; if(c.taxaCredito>=0) TAXA_CARTAO["Crédito"]=+c.taxaCredito; AVISO=c.aviso||""; window.TEMAS&&TEMAS.aplica(c.tema);   /* tema ligado no painel */
   CONFIG.pix=c.pix&&c.pix.chave?{chave:String(c.pix.chave).trim(),nome:c.pix.nome||"",banco:c.pix.banco||""}:null; PAG_DIAS=c.pagDias&&typeof c.pagDias==="object"?c.pagDias:null;
@@ -971,12 +1125,14 @@ document.addEventListener("click",e=>{ const o=e.target.closest("[data-open]"),s
 document.addEventListener("input",e=>e.target.classList?.remove("err"));
 $("#ov").onclick=hide; $("#openC").onclick=()=>{ $("#zapF").style.display="none"; $("#sErr").style.display="none"; drawC(); show("#cart"); };
 $("#endB").onclick=e=>{ const t=e.target.closest("[data-tipo]");
-  if(t&&t.dataset.tipo!==TIPO){ const novo=!TIPO; TIPO=t.dataset.tipo; $("#tipos").classList.remove("err"); drawLoc(); upd(); if(!LOC) abreBairros(true); }
+  if(t&&t.dataset.tipo!==TIPO){ const novo=!TIPO; TIPO=t.dataset.tipo; $("#tipos").classList.remove("err"); drawLoc(); upd(); if(!LOC&&!MAPA_ON()) abreBairros(true); if(MAPA_ON()) pedeGPS(true); }
+  if(e.target.closest("#achaB")) achaEnd(false);
   if(e.target.closest("#bSel")){ $("#bSel").classList.remove("err"); abreBairros(); } };
 $("#pBai").onclick=e=>{ const b=e.target.closest("[data-bai]"); if(!b) return; e.stopPropagation(); LOC=achaLoc(b.dataset.bai); drawLoc(); abreBairros(false); upd();
   setTimeout(()=>{ const z=LOC&&LOC.o?$("#pBaiO"):ehCond()?$("#pCond"):$("#pRua"); z.scrollIntoView({behavior:"smooth",block:"center"}); if(!z.value) z.focus({preventScroll:true}); },60); };
 $("#pBaiO").oninput=e=>{ BAIO=e.target.value.trim(); upd(); };
-$("#modo").onclick=e=>{ const b=e.target.closest(".ck"); if(b){ MODO=b.dataset.v; drawC(); } };
+$("#modo").onclick=e=>{ const b=e.target.closest(".ck"); if(b){ MODO=b.dataset.v; drawC(); if(MODO==="entrega"&&MAPA_ON()) pedeGPS(true); } };
+$("#pNum").addEventListener("change",()=>{ if(MAPA_ON()&&PIN_DE!=="gps"&&PIN_DE!=="mapa"&&$("#pRua").value.trim()) achaEnd(true); });
 $("#mesaBx").onclick=e=>{ const b=e.target.closest("[data-esm]"); if(b&&!b.disabled){ MESA=b.dataset.esm; drawMesas(); } };
 $("#pag").onclick=e=>{ const b=e.target.closest(".ck"); if(b){ PAG=b.dataset.v; drawC(); } };
 $("#pixB").onclick=e=>{ if(e.target.closest("#pixC")) copiaPix(); };
