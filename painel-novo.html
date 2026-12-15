@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<!-- Painel Lima Tech · Vick Burger
+     Este arquivo só carrega os dados da loja (loja.js) e o painel padrão da Lima Tech.
+     O painel é o mesmo para todas as lojas: muda em um lugar, muda em todas. -->
+<script src="loja.js?v=1"></script>
+<script>
+(function(){ var x=new XMLHttpRequest(); x.open("GET","/toplanche/sistema/painel.html?v="+Math.floor(Date.now()/6e5),false);
+  try{ x.send(); }catch(e){}
+  if(x.status===200){ document.open(); document.write(x.responseText); document.close(); }
+  else document.write('<p style="font:16px sans-serif;padding:24px">Não foi possível abrir o painel. Verifique a internet e recarregue a página.</p>');
+})();
+</script></head><body></body></html>
