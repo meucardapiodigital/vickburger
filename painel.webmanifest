@@ -1,7 +1,7 @@
 {
  "name": "Painel Lima Tech · Vick Burger",
  "short_name": "Vick Burger",
- "start_url": "painel-novo.html",
+ "start_url": "painel.html",
  "scope": "./",
  "display": "standalone",
  "background_color": "#0b0a10",
